@@ -1,0 +1,26 @@
+Scan 2026-10-20 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-10-11 (9-day delta). 7 findings, 4 platforms.
+
+REPORTED 10-20: Anthropic OTel telemetry destinations; Anthropic Plugins API (ce-plugins-2026-09-01);
+  Compliance user_preferences; Managed Agents webhook catalog (38 types); OpenAI GPT-Live + Decisions
+  delegation + prompt-to-voice; Bedrock retrieval instructions; Cursor Origin App Marketplace (+ Environments API, canvases).
+KNOWN ERRATUM: report body says "37" webhook event types — correct count is 38 (11 session, 7 vault/credential,
+  4 agent, 6 deployment, 3 deployment_run, 4 environment, 3 memory_store). Edit was permission-blocked.
+
+NOT REPORTED (checked): AgentCore Builtin.FailureAnalysis, memory record TTL, STM pricing; Gemini Enterprise Argon /
+  Claude in app / Workflow Builder connectors / MCP citation_mappings; Perplexity require_approval on mcp+connector
+  tools; Devin v3.10.67 enterprise remote MCPs (private preview) + marketplace lock; Codex Composer predictions.
+
+LESSONS:
+  * GPT-Live 1 GA'd 2026-09-10, sat in cache/openai_api_changelog.txt for a month, never reported. Cached != triaged.
+  * Plugins API was never in the Anthropic release notes — found via a cross-ref on compliance-org-data.
+    Same pattern as the advisor tool: chase cross-references on manage-claude/* pages.
+
+MANAGED AGENTS BACKLOG (re-derived): AUDITED 10-20: webhooks, memory (no new delta beyond reported dreams/read_write warning).
+  STILL UNAUDITED: reference (full event catalog), cloud-sandboxes-reference, self-hosted-sandboxes-{workers,memory,
+  custom-tools,reference,operations}, skills, scheduled-deployments (reported 09-18), session-threads, sessions,
+  agent-setup, mcp-connector, mcp-tunnels/overview.
+OTHER UNAUDITED: manage-claude/opentelemetry/sdk, api/opentelemetry/spans (span catalog), plugins-api offset 100000+
+  (Activity Feed events section truncated).
+
+HOUSEKEEPING: cache/.staging/ holds 6 duplicate staging files (shell mv/rm was permission-blocked) — delete it.

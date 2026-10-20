@@ -1,37 +1,9 @@
 SOURCE: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/release-notes.html
 (the configured doc-history.html does not render — use release-notes.html)
-CAPTURED: 2026-09-22
-CACHE RULE: store the LITERAL entry list. Never replace this with a prose summary.
-
-# Release notes for Amazon Bedrock AgentCore
-
-## September 2026
-### Harness: Custom OpenAI-compatible endpoints
-OpenAI model configurations now accept an optional `apiBase`. Use this field to route direct OpenAI
-requests through a custom OpenAI-compatible gateway, proxy, self-hosted endpoint, or regional endpoint.
-See harness.html#harness-models.
-
-### Harness: Lifecycle hooks
-Lifecycle hooks at `before_invocation`, `before_tool_call`, `after_tool_call`, and `after_invocation`
-boundaries, including tool-call hooks for inline functions. An AWS Lambda target returns a synchronous
-`allow` or `deny` decision that can stop an invocation or skip a tool call. Amazon SNS or Amazon
-EventBridge targets receive non-blocking notifications without changing agent-loop behavior. Hook
-payloads include context for the corresponding lifecycle event, and `InvokeHarness` emits a `hookEvent`
-for each configured hook that fires. See harness.html#harness-lifecycle-hooks.
-
-### Evaluations: TypeScript agent framework support
-Evaluates agents built with TypeScript versions of supported frameworks alongside Python. Supported
-TypeScript frameworks: Strands Agents, LangGraph, OpenAI Agents, Vercel AI SDK.
-
-### Consent Portal for AgentCore Identity
-
-## August 2026
-### AWS Agent Registry is now generally available, with auto-detection and customer managed key encryption
-### Memory: Ingest content directly into long-term memory
-### Memory: Flexible Namespaces
-### AWS Agent Registry: AWS PrivateLink support
-### AWS Agent Registry: Cross-account sharing with AWS RAM
-### Payments: Coinbase wallet usage is billed through AWS Marketplace
-### Memory: Store and extract non-conversational JSON payloads
-### Evaluations: Skill evaluators
-(... earlier months unchanged; see report history)
+CAPTURED: 2026-10-20
+OCTOBER 2026 headings (literal):
+- Evaluations: Failure analysis insights for batch evaluations (Builtin.FailureAnalysis, insightResults) — not reported (evaluator, no new surface)
+- Memory: Time-to-live for long-term memory records (recordExpirySpecification; new IAM bedrock-agentcore:UpdateMemoryRecordExpirySpecification) — not reported
+- Memory: Consumption-based pricing for short-term memory — pricing
+- Gateway: Private certificate authority support for targets — reported 10-06
+SEPTEMBER 2026 headings: Harness interactive shells; Harness custom OpenAI-compatible endpoints; Harness lifecycle hooks; Evaluations TypeScript; Consent Portal for AgentCore Identity

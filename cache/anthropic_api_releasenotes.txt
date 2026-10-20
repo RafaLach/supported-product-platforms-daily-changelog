@@ -1,23 +1,12 @@
-SOURCE: https://platform.claude.com/docs/en/release-notes/api  CACHED 2026-09-29
-LITERAL SEPTEMBER 2026 DATE LIST: 09-28, 09-24, 09-23, 09-22, 09-18, 09-14, 09-10, 09-09,
-09-03, 09-01.
-
-2026-09-28 (NEW since the 09-28 scan) — 3 bullets:
- 1. Claude Sonnet 5.5 (claude-sonnet-5-5) launched; Claude API, Amazon Bedrock, Claude
-    Platform on AWS, Google Cloud, Microsoft Foundry.
- 2. Five breaking changes vs Sonnet 5: thinking {"type":"between_tools"} replaces
-    "disabled" at high effort or below; tool_choice any/tool returns 400; thinking blocks
-    tied to model AND conversation; computer_20251124 not accepted on Claude API + Google
-    Cloud; *** the ADVISOR TOOL rejects Opus 4.8, Opus 4.7 and Sonnet 5 as advisors. ***
- 3. *** ACCOUNT-BOUND THINKING BLOCKS: thinking blocks Sonnet 5.5 produces "work only in
-    the account that produced them, or in an account linked to it. When another account
-    sends one of these blocks, the API DROPS THE BLOCK BEFORE THE MODEL SEES IT, AND THE
-    REQUEST SUCCEEDS." Earlier models unaffected. Silent degradation, no error raised. ***
-
-Earlier September entries byte-stable vs prior cache: 09-24 refusal billing resumed for
-bio/frontier_llm/reasoning_extraction + Compliance API local sessions GA for office_agents
-+ Activity Feed filename/title removal; 09-23 cache diagnostics out of beta; 09-22 Opus 5.5
-+ inline tool definitions beta (inline-tools-2026-09-15, mcp_tool_listing block); 09-18
-Compliance API claude_in_chrome local sessions; 09-14 compaction-on-demand +
-thinking_mismatch_allowed; 09-10 Managed Agents `auto` permission policy + ant beta:sessions
-connect; 09-09 cache diagnostics fingerprint; 09-03 ant apply; 09-01 Fable 5.1 / Mythos 5.1.
+SOURCE: https://platform.claude.com/docs/en/release-notes/api  CACHED 2026-10-20
+LITERAL LIST (newest first):
+2026-10-15  Models API capabilities.thinking.types.between_tools
+2026-10-15  Compliance API GET /v1/compliance/organizations/{org_uuid}/user_preferences (beta, read:compliance_user_data) — REPORTED 10-20
+2026-10-15  Fast mode out of research preview for Opus 5.5; fast mode on Claude in Microsoft Foundry
+2026-10-14  OpenTelemetry export (beta) — SDK spans + API telemetry destinations (Console / Admin API, telemetry-destinations-2026-08-11) — REPORTED 10-20
+2026-10-14  Managed Agents scheduled deployments on Claude Platform on AWS
+2026-10-09  Managed Agents dynamic workflows (REPORTED 10-11)
+2026-10-08  Compliance API unified-Claude chats (reported 10-08); Claude Docs Word export
+2026-10-07  Haiku 5.5; SDK browser/computer toolsets; web_fetch prior-context rule; allowed_hosts on web tools
+2026-10-06  Models API capabilities.server_tools
+NOTE: the Plugins API (ce-plugins-2026-09-01) NEVER appeared in these notes — found via the compliance-org-data page.

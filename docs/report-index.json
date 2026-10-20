@@ -1,186 +1,33 @@
 [
   {
-    "date": "2026-10-11",
-    "scan_time": "2026-10-11 12:38",
-    "file": "report-2026-10-11.md",
+    "date": "2026-10-20",
+    "scan_time": "2026-10-20 08:23",
+    "file": "report-2026-10-20.md",
     "platforms": [
       {
         "name": "Claude Enterprise (Anthropic)",
         "status": "changed",
         "details": [
-          "**Dynamic workflows and `workflow_run` as a resource type** (2026-10-09, beta,",
-          "**No start and no stop API for a run.** \"Only the agent starts a run. No event you send ends one;",
-          "**Inline agents are enabled by default** under both `subagents` and `workflows` \u2014 the agent (or a",
-          "**Self-hosted sandbox environments** \u2014 `{\"config\": {\"type\": \"self_hosted\"}}` on",
-          "**`read_only` memory stores are not read-only inside a self-hosted sandbox.** \"A store attached",
-          "**`auto` permission policy \u2014 server-side per-call evaluation.** A third policy type alongside"
-        ],
-        "tier": "primary"
-      }
-    ],
-    "findings": [
-      {
-        "severity": "HIGH",
-        "title": "Anthropic Managed Agents dynamic workflows and workflow runs",
-        "description": "An agent can now author a *program* that the Anthropic server executes in the background, spawning an unbounded set of agent threads across phases. Enabled with `multiagent: {\"type\": \"multiagent_20261001\", \"workflows\": {\"type\": \"enabled\"}}` \u2014 and with that type, **`workflows` and `subagents` are both on by default**. This introduces a new inventory entity, the **workflow run** (states running / idle / ended; `result` types `completed`, `stopped`, `program_error`, `thread_limit_error`, `timeout_error`), plus the run's **phases** and its per-agent **session threads**, which are explicitly *exempt from the session's child-thread limit*. The run is started by model judgment from the text of a `user.message`, with no API call, and Anthropic states that permission policies \"apply to the tools that a run's agents call, not to starting the run\" \u2014 so no approval gate exists on the run itself. AISPM must inventory `multiagent` configuration per agent, enumerate open workflow runs, and flag `multiagent_20261001` agents whose `workflows` setting was never explicitly disabled, since `null` reads as enabled",
-        "source": "https://platform.claude.com/docs/en/managed-agents/workflow-runs",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "Inline agents are enabled by default \u2014 the agent writes its own subagents' system prompts",
-        "description": "Under `multiagent_20261001`, both `subagents.inline_agents` and `workflows.inline_agents` default to enabled while `subagents.predefined_agents` and `workflows.predefined_agents` are both **empty by default**. The practical result is that an agent \u2014 or a workflow program the agent wrote \u2014 defines agents at runtime and authors a system prompt for each, with no operator-reviewed definition anywhere. Anthropic states plainly that \"you can't limit an inline agent\" to a declared set of MCP servers; the only scoping available is setting `inline_agents` to `{\"type\": \"disabled\"}` under *both* settings and listing at least one predefined agent in each. This is a prompt-injection amplifier: content the primary agent read can determine both the existence and the instructions of agents that then run tools. AIRT needs inline-agent definition as an injection target, and AISPM needs \"inline agents enabled with an empty predefined list\" as a toxic-combination rule",
-        "source": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#predefined-and-inline-agents",
-        "module": "AIRT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "Self-hosted sandbox environments, environment workers and environment keys",
-        "description": "`POST /v1/environments` with `{\"config\": {\"type\": \"self_hosted\"}}` creates an environment that acts as a **work queue** rather than an Anthropic-run sandbox. A customer-operated **environment worker** (shipped in the `ant` CLI and the Python/TypeScript/Go SDKs, with vendor builds from AWS Lambda MicroVMs, Cloudflare, Daytona, E2B, Fly.io, GKE Agent Sandbox, Modal, Namespace, Superserve, Vercel and Blaxel) claims work items and executes every tool call on customer infrastructure. Three new things to inventory: the `self_hosted` environment, the worker fleet (`workers_polling` is readable via `ant beta:environments:work stats`), and a **new credential type \u2014 the environment key** (`ANTHROPIC_ENVIRONMENT_KEY`, issuable only in the Console even for API-created environments), plus a per-work-item `secret` that is the only credential accepted by the memory-store endpoints. Anthropic states its security boundary stops at the sandbox: \"Anthropic does not inspect your sandbox image or runtime,\" egress is entirely the customer's VPC policy, and \"once session content reaches your worker, it is outside Anthropic's data lifecycle controls.\" On Claude Platform on AWS the worker instead authenticates with SigV4 under the `AnthropicSelfHostedEnvironmentAccess` managed policy \u2014 an IAM principal that must be inventoried as an agent-execution identity",
-        "source": "https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "`read_only` memory stores are writable from inside a self-hosted sandbox",
-        "description": "Anthropic documents that a memory store attached with `read_only` access \"is protected from upload, not from local modification.\" The worker's `write` and `edit` tools refuse it and the memory-store endpoints reject writes made with the session `secret` \u2014 but the agent's own `bash` tool, any custom tool, and any MCP server served from the sandbox run with the worker's permissions and can rewrite the local copy under `/mnt/memory/`. Later tool calls in that session then read the modified copy. The documented mitigation is to disable `bash` entirely and grant no filesystem-writing custom tool. This is a self-poisoning path for agent memory that leaves no trace in the authoritative store, and it sits directly alongside the AgentCore `IngestData` silent-memory-write gap. AIRT should treat in-session mutation of a nominally read-only memory store as a test case; AISPM should flag any agent that holds both a `read_only` memory store and an enabled `bash` tool",
-        "source": "https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-security",
-        "module": "AIRT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "`auto` permission policy \u2014 a server-side per-call tool evaluator emitting a new decision record",
-        "description": "A third permission policy type joins `always_allow` and `always_ask`. Under `auto`, Anthropic's server evaluates every server-executed tool call against the tool, the call's input, and the session's content up to that point, then allows it, pauses it for approval, or denies it outright \u2014 and \"your client cannot override the denial\" (a `user.tool_confirmation` against a denied call returns 400). Each decision lands on the session event stream as an `evaluated_permission` with a machine-readable `reason_code` (`high_risk`, `indeterminate`), which Anthropic explicitly describes as \"a value for your client to branch on and keep in audit records.\" That is a new, high-fidelity detection surface AIDR should ingest as an activity type: server-side risk verdicts on individual agent tool calls, including denials the customer never saw requested. The inventory half matters too \u2014 **the agent toolset still defaults to `always_allow`** while MCP toolsets default to `always_ask`, so any agent left on defaults runs its built-in tools, including `bash`, with no evaluation at all",
-        "source": "https://platform.claude.com/docs/en/managed-agents/permission-policies",
-        "module": "AIDR",
-        "action": "New Coverage Required"
-      }
-    ]
-  },
-  {
-    "date": "2026-10-08",
-    "scan_time": "2026-10-08 13:04",
-    "file": "report-2026-10-08.md",
-    "platforms": [
-      {
-        "name": "Claude Enterprise (Anthropic)",
-        "status": "changed",
-        "details": [
-          "**Managed Agents cloud environments are a first-class API resource** \u2014 `POST /v1/environments`,",
-          "**`networking` defaults to `unrestricted` when omitted from an API create request** \u2014 the",
-          "**`allowed_hosts` now also gates the server-side `web_search` and `web_fetch` tools** (2026-10-07).",
-          "**`web_fetch` restricted to URL provenance** (2026-10-07) \u2014 the tool now fetches only URLs that",
-          "**Browser-use and computer-use SDK toolsets (beta)** (2026-10-07) \u2014 Python and TypeScript classes",
-          "**Compliance API chat endpoints now also return chats from the unified Claude experience**"
+          "**OpenTelemetry export, beta (2026-10-14).** The Claude API now pushes OTLP traces of Messages API requests and Managed Agents sessions to any third-party endpoint. You set this up as an org-level **telemetry destination** in the Console or through the Admin API (`/v1/organizations/telemetry_destinations`, beta header `telemetry-destinations-2026-08-11`). A destination set to **Full content** exports system prompts, every message, model output, tool arguments and tool results. Source: https://platform.claude.com/docs/en/manage-claude/opentelemetry/api",
+          "**Plugins API, beta (`ce-plugins-2026-09-01`).** This is a Claude Enterprise Admin API with 18 endpoints covering org and member plugins, immutable plugin versions, marketplaces (manual, GitHub, GitLab or public-git synced), installation settings and shares. It never appeared in the API release notes. We found it through a cross-reference on the Compliance org-data page. Source: https://platform.claude.com/docs/en/manage-claude/plugins-api",
+          "**Compliance API user preferences, beta (2026-10-15).** `GET /v1/compliance/organizations/{org_uuid}/user_preferences` returns each member's claude.ai **Instructions for Claude** and Cowork **Global instructions** text. Source: https://platform.claude.com/docs/en/manage-claude/compliance-org-data#list-user-preferences",
+          "**Managed Agents webhook catalog (backlog sweep).** The catalog covers 37 event types across sessions, vaults and credentials, agents, scheduled deployments and deployment runs, environments and memory stores. It also documents its own blind spots. Source: https://platform.claude.com/docs/en/managed-agents/webhooks"
         ],
         "tier": "primary"
       },
       {
-        "name": "Amazon Bedrock AgentCore",
+        "name": "ChatGPT Enterprise (OpenAI)",
         "status": "changed",
         "details": [
-          "**Harness versioning and endpoints** \u2014 every harness is automatically versioned (V1 at create,",
-          "**Bedrock Guardrails on a harness work only with the `converse_stream` API format** \u2014 guardrails",
-          "Release notes: **no new October heading.** The 2026-10-06 Gateway private-CA entry remains the",
-          "**Backlog correction:** `harness-environment` and `harness-skills` were listed as unaudited in the"
-        ],
-        "tier": "primary"
-      }
-    ],
-    "findings": [
-      {
-        "severity": "HIGH",
-        "title": "Anthropic Managed Agents \"cloud environment\" is an uninventoried resource type whose network posture defaults to unrestricted when created by API",
-        "description": "Environments are a standalone Anthropic API resource \u2014 `POST /v1/environments`, with list, retrieve, **archive** and delete \u2014 created once and referenced by ID from every session that runs in them. Each environment carries a `packages` block (apt, cargo, gem, go, npm, pip, with optional version pinning) and a `networking` block, and it is the object that actually determines what an agent's sandbox can reach. Two properties make it a priority. First, **a create request that omits `networking` gets `unrestricted`** \u2014 full outbound access to any host \u2014 while the Claude Console's form starts at Limited with nothing allowed; the same logical environment therefore has opposite network posture depending on which path created it, exactly the provisioning-by-omission pattern already confirmed on AgentCore harness memory. Second, **environments are not versioned**, so an environment mutated after sessions have run leaves no record of which configuration any given session actually used, and Anthropic explicitly tells operators to keep that record themselves. Anthropic's own documentation enumerates the consequence of `unrestricted`: anything in the sandbox can leave it, including credentials; fetched content can steer the agent; and the safety blocklist \"is not an allowlist.\" AISPM must inventory environments as a first-class entity (ID, name, `networking.type`, `allowed_hosts`, `allow_mcp_servers`, `allow_package_managers`, `packages`), map the session-to-environment edge, flag every `unrestricted` environment, and treat an archived-but-referenced environment as still live \u2014 archiving makes it read-only but existing sessions continue. Note also that `allow_package_managers: true` silently opens ~40 Anthropic-maintained hosts including `github.com`, `ghcr.io` and `registry-1.docker.io`, and that **network access is granted per host, not per operation** \u2014 an allowed host accepts `git push` and package publishing, which is the documented exfiltration path",
-        "source": "https://platform.claude.com/docs/en/managed-agents/environments#networking",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "Anthropic now enforces URL provenance on `web_fetch`, and the exact boundary is a detection surface",
-        "description": "As of 2026-10-07, the Managed Agents `web_fetch` tool fetches **only URLs that have already appeared in the session** \u2014 in the text of a user message, in a `web_search` result, or in a page a previous `web_fetch` returned. A URL that appears only in Claude's own output, in the agent's system prompt, in an attached document, or in the output of `bash`, `read` or an **MCP tool** does not qualify, and the call returns a `url_not_in_prior_context` error result to the agent. Anthropic states the purpose directly: reducing data exfiltration. Separately, under `limited` networking, `allowed_hosts` now **also** applies to `web_search` and `web_fetch` even though those tools run on Anthropic's servers rather than in the sandbox, and session creation fails with a 400 when a web tool's `allowed_domains` contains an entry not within `allowed_hosts` (host matching is exact unless the entry starts with `*.`). Both halves matter to Zenity. The positive half is a new, readable control whose configured state AISPM should inventory. The negative half is the attack surface it leaves standing: the documented way to make any URL fetchable is to get it into the text of a `user.message` event, so an application that echoes user-supplied or third-party content into user turns re-opens the channel the control was built to close \u2014 and MCP tool output is explicitly *not* a qualifying source, which is the sharpest injection boundary in the design. AIDR needs `url_not_in_prior_context` as a distinct blocked-egress event type and should treat a cluster of them as an active exfiltration attempt rather than a malfunction; AIRT should probe the user-message laundering path",
-        "source": "https://platform.claude.com/docs/en/managed-agents/tools-web-restrictions",
-        "module": "AIDR",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "AgentCore harness Bedrock Guardrails are silently inert outside the `converse_stream` API format, and the format is overridable per invocation",
-        "description": "A harness applies Amazon Bedrock Guardrails by placing a `guardrailConfig` object inside `bedrockModelConfig.additionalParams`, and AWS documents the constraint plainly \u2014 this works only when the model configuration uses the `converse_stream` API format, served by the `bedrock-runtime` endpoint. The same `bedrockModelConfig` also accepts `apiFormat: responses` or `chat_completions`, which route the request to the **`bedrock-mantle`** endpoint instead. Those are the two formats that a caller can select, and `apiFormat` sits in the set of fields overridable on a single `InvokeHarness` call alongside `modelId`, `tools` and `systemPrompt`. The result is a guardrail whose enforcement depends on a per-request routing field: a harness configured and inventoried as guardrail-protected serves ungated inference the moment an invocation specifies a different API format, with no configuration change, no new IAM permission, and no change to the harness resource Zenity reads. The stop reason `guardrail_intervened` \u2014 the only positive evidence a guardrail fired \u2014 simply never appears. This compounds a risk already reported on 2026-09-24 and 2026-09-28: AWS passes `additionalParams` through to the provider **unvalidated**, and warns that these fields \"can alter provider behavior including endpoint routing, credential handling, and region selection.\" AIRT must treat API format as an input dimension of every AgentCore guardrail assertion \u2014 a probe run in `converse_stream` that observes a correct refusal proves nothing about the same harness invoked in `responses` format. AISPM should flag any harness that carries a `guardrailConfig` but does not pin `apiFormat` to `converse_stream`, and should record the route (`bedrock-runtime` vs `bedrock-mantle`) per invocation, consistent with the standing guidance to select parsers by route path rather than hostname",
-        "source": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-models.html#harness-model-guardrails",
-        "module": "AIRT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "AgentCore harness versions and endpoints are two new control-plane entity types, and the deployed configuration is not the one `GetHarness` returns",
-        "description": "Every harness is automatically versioned \u2014 `CreateHarness` produces V1, **every update produces a new immutable version carrying a complete self-contained configuration** (model, system prompt, tools, memory, limits, environment), and named **endpoints** pin an environment to a chosen version. The `DEFAULT` endpoint automatically advances to the newest version on every update; **named endpoints do not and must be updated explicitly**. AWS's own lifecycle table shows the divergence as intended behavior: after a tool or skill change the harness is at V3 while a `PROD` endpoint still serves V2. For Zenity this breaks a common assumption \u2014 reading the harness resource returns the latest configuration, not the configuration production traffic is actually executing, so an inventory that records tools, model and memory from the harness object alone can be describing a version no live endpoint serves. The practical consequence is a governance lag that runs in the dangerous direction too: a tool or guardrail *removed* from a harness stays live on every pinned endpoint until someone updates it. Six new operations to inventory and audit \u2014 `CreateHarnessEndpoint`, `UpdateHarnessEndpoint`, `GetHarnessEndpoint`, `DeleteHarnessEndpoint`, `ListHarnessVersions`, `ListHarnessEndpoints`. AISPM should model `HarnessVersion` (immutable, with its full captured configuration) and `HarnessEndpoint` (name, `targetVersion`, lifecycle state) as distinct entities, resolve each endpoint to the version it actually serves before evaluating any posture rule, and raise a drift finding when a named endpoint lags `DEFAULT` by one or more versions. Endpoint lifecycle states worth surfacing: `CREATING`, `CREATE_FAILED`, `READY`, `UPDATING`, `UPDATE_FAILED` \u2014 a stuck `UPDATE_FAILED` means a remediation that was believed applied never took effect",
-        "source": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-versioning.html",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Anthropic browser-use and computer-use SDK toolsets put the driver, and therefore the enforcement point, on the customer's own machine",
-        "description": "The Python and TypeScript SDKs now ship beta classes for the browser use tool and the computer use tool. The developer subclasses one and implements a method per member tool \u2014 `navigate`, `left_click` and so on \u2014 **against their own browser or desktop automation**; the SDK routes each model-issued call, runs the policies passed to it, invokes an approval callback, and assembles each `tool_result`. Anthropic is explicit that the SDK includes no browser, no desktop, no ready-made driver and **no URL policy**; the reference CDP implementation driving Chromium lives in the `claude-quickstarts` repository and is labelled not production code. This is a materially different endpoint shape from Anthropic-hosted computer use. The agent's actual browsing and desktop control runs as an ordinary local process on a developer workstation or a customer-operated host, inheriting that machine's network position, cookies, authenticated sessions and credentials, while the reasoning that decides each click happens server-side. The security controls \u2014 which URLs are reachable, which files are touchable, whether a given action pauses for human approval \u2014 are **customer-written code**, so their presence and strictness vary per deployment and cannot be read from the Anthropic API. ENDPOINT should detect the browser and computer toolset classes in use, inventory the local driver process and the browser profile it attaches to, and treat an unconfigured URL policy or an auto-approving callback as a posture gap. AIRT should target the gap directly: a locally-driven browser agent holding a logged-in session is the classic indirect-prompt-injection-to-action path, and here nothing in the platform constrains it",
-        "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-sdk",
-        "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Anthropic Compliance API now returns chats from the unified Claude experience",
-        "description": "As of 2026-10-08, the Compliance API's chat endpoints also return conversations from the unified Claude experience \u2014 in beta for Claude Enterprise organizations, reachable with the **existing** Compliance Access Key and requiring no new credential or onboarding. This is a coverage expansion on the surface Zenity already uses as its authoritative Anthropic retrieval and deletion path, and it follows the same pattern as the 2026-09-26 addition of `office_agents` local sessions: Anthropic widens what the Compliance API returns without widening the credential. The consequence is that a Zenity integration which enumerates chats and treats the returned set as complete will now be silently under-collecting unless it re-reads the endpoint's scope \u2014 the new conversations are retrievable today but only for a caller that asks. Because the Compliance API's documented blind spots have served as Zenity's working map of what is *not* observable on Anthropic, each expansion also redraws that map and should be reflected in coverage claims. AISPM should re-enumerate the chat endpoints' returned `product_surface` values, add unified-experience chats to the Anthropic conversation inventory, and verify that retention and deletion workflows reach the newly-returned records",
-        "source": "https://platform.claude.com/docs/en/manage-claude/compliance-content-data",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      }
-    ]
-  },
-  {
-    "date": "2026-10-07",
-    "scan_time": "2026-10-07 13:35",
-    "file": "report-2026-10-07.md",
-    "platforms": [
-      {
-        "name": "Amazon Bedrock AgentCore",
-        "status": "changed",
-        "details": [
-          "**Export harness to code** (`agentcore export harness`) \u2014 converts a managed harness configuration into editable Python source using the Strands framework, which can then be deployed to AgentCore Runtime *or self-hosted on Lambda, ECS/Fargate, EC2, Kubernetes, on-premise servers, or any container host*. Carries over model provider config **including API key references**, remote MCP tools, Gateways, AgentCore Browser and Code Interpreter, the built-in `shell` and `file_operations` tools, memory, execution limits, skills, filesystem mounts and **authorizer configuration**. Source: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-export.html",
-          "**Harness memory** \u2014 managed memory is **auto-provisioned when a harness is created through the service API with the memory configuration omitted** (the CLI defaults the other way, to disabled). Four long-term strategies (`SEMANTIC`, `SUMMARIZATION`, `USER_PREFERENCE`, `EPISODIC`), `actorId`-scoped namespaces, automatic retrieval injection at `topK=10`/`relevanceScore=0.2`, and `DeleteHarness` cascade-deletes the managed memory by default. Source: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-memory.html",
-          "Release notes: no new October headings. The 2026-10-06 Gateway private-CA entry remains the only October item and was already reported. Data-plane API still byte-identical at 68 operations."
+          "**GPT-Live native Decisions integration (2026-10-15)** and **prompt-to-voice custom voices for all API customers (2026-10-16)**. GPT-Live 1 itself went GA on 2026-09-10 and was never reported. Source: https://developers.openai.com/api/docs/guides/decisions-voice"
         ],
         "tier": "primary"
       },
       {
-        "name": "OpenAI",
+        "name": "Amazon Bedrock",
         "status": "changed",
         "details": [
-          "**Decisions API released in beta** (2026-10-06) \u2014 `POST /v1/decisions`, model `gpt-6-luna`. The endpoint schema, previewed without one on 2026-10-01, is now public and callable. Source: https://developers.openai.com/api/docs/guides/decisions",
-          "Usage tiers collapsed from five to three (Build / Launch / Grow). Billing structure, not a surface \u2014 not reported."
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Anthropic",
-        "status": "changed",
-        "details": [
-          "**Cyber Verification Program expanded to three access tiers** (2026-10-06), absorbing Project Glasswing. Source: https://www.anthropic.com/news/cyber-verification-program",
-          "API release notes carried only Models API metadata fields (`line` on 10-01, `capabilities.thinking.types.disabled` on 10-05). Convenience fields, not surfaces \u2014 not reported."
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Google Gemini Enterprise",
-        "status": "changed",
-        "details": [
-          "**Admin access controls for Antigravity Boost and Teamwork** (2026-10-06, GA). Source: https://antigravity.google/docs/teamwork/",
-          "No other movement; 10-02 federated query mode and 10-01 entries were reported on the previous scan."
+          "**Retrieval instructions for agentic retrieval (2026-10-19).** A new versioned resource, `arn:aws:bedrock:\u2026:retrieval-instruction/*`, sets the retrieval guidance, persona, answer format and answer policy for `AgenticRetrieveStream`. Source: https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-agentic-retrieve-instruction.html"
         ],
         "tier": "primary"
       },
@@ -188,7 +35,7 @@
         "name": "Cursor",
         "status": "changed",
         "details": [
-          "**Remote Control for Local Agents** (2026-10-06) \u2014 the Cursor iOS app can now observe and send messages to agents running on the user's own computer. Source: https://cursor.com/changelog"
+          "**Origin App Marketplace (2026-10-13).** More than 20 third-party apps (CI, deploy, code review, security, monitoring, Linear) install into Origin namespaces with scopes and per-repo grants. On 2026-10-16 Cursor also added a cloud-agent **Environments API** (beta) and link-shareable **canvases**. Source: https://cursor.com/docs/origin/apps/publish"
         ],
         "tier": "watching"
       }
@@ -196,205 +43,58 @@
     "findings": [
       {
         "severity": "HIGH",
-        "title": "AgentCore \"Export harness to code\" \u2014 a one-command escape hatch out of managed-harness governance",
-        "description": "`agentcore export harness` takes a managed AgentCore harness and emits the equivalent agent as editable Strands Python, which can be deployed to AgentCore Runtime *or to Lambda, ECS/Fargate, EC2, Kubernetes, an on-premise server, or any container host*. Everything that made the harness governable travels with it as plain code \u2014 the model provider config **including API key references**, remote MCP tool and Gateway bindings, the built-in `shell` and `file_operations` tools, AgentCore Browser and Code Interpreter, filesystem mounts (session storage, EFS, S3), execution limits and **authorizer configuration** \u2014 but the declarative harness resource that Zenity inventories no longer governs the running agent. The exported agent is a new, separate runtime entity; if it is self-hosted, it leaves the AWS control plane entirely while still holding the original credential references. AISPM needs to treat export as a high-signal lifecycle event (a harness whose capabilities now exist in an untracked copy), inventory the generated runtime agent as a distinct entity, and flag the self-hosted case as an agent operating outside any discoverable control plane",
-        "source": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-export.html",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "AgentCore harness managed memory is provisioned by omission and deleted by cascade",
-        "description": "When a harness is created through the service API **with the memory configuration left out, the service silently provisions a managed AgentCore Memory resource** \u2014 the AgentCore CLI defaults the opposite way (disabled unless explicitly chosen), so the same logical harness has opposite memory posture depending on which path created it. Managed memory runs four long-term extraction strategies (`SEMANTIC`, `SUMMARIZATION`, `USER_PREFERENCE`, `EPISODIC`) that distill durable knowledge out of conversations into `actorId`-scoped namespaces (e.g. `/summary/{actorId}/{sessionId}/`), and retrieval is **automatic with no configuration** \u2014 every invocation queries long-term memory at `topK=10`, `relevanceScore=0.2` and injects the results into context before the model reasons. Two inventory consequences: managed memory **cannot be deleted through the Memory APIs** and is cascade-deleted by `DeleteHarness` unless `deleteManagedMemory=false` is passed, so it is a memory store whose lifecycle is not independently manageable; and because `actorId` is supplied by the caller at `invoke_harness` time rather than derived from an authenticated principal, memory isolation between users rests on a caller-controlled string. AISPM should inventory harness-managed memory as a first-class store (distinct from BYO `agentCoreMemoryConfiguration`), record its active strategies, and treat an API-created harness with no explicit memory block as memory-enabled by default",
-        "source": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-memory.html",
+        "title": "Anthropic OpenTelemetry telemetry destinations can send every prompt, response and tool result to a third-party endpoint, and a caller can opt its own requests out",
+        "description": "A new org-level entity, the **telemetry destination**, makes the Claude API push OTLP/HTTP traces of Messages API requests and Managed Agents sessions to an HTTPS endpoint chosen by an admin. Admins create destinations in the Console or with `POST /v1/organizations/telemetry_destinations` (Admin API key or `ant ... telemetry-destinations create`). Each destination stores up to 20 credential headers, which are never shown again. Limit: 10 destinations per org. Coverage is set per workspace: **All** (including the Default Workspace and workspaces created later), **Selected** or **All except**. A developer who is Workspace Admin of a workspace can add that workspace to a Selected destination.",
+        "source": "",
         "module": "AISPM",
         "action": "New Coverage Required"
       },
       {
         "severity": "HIGH",
-        "title": "Anthropic Cyber Verification Program consolidates into three safeguard-reduction tiers and absorbs Project Glasswing",
-        "description": "On 2026-10-06 Anthropic merged the original Cyber Verification Program and Project Glasswing into a single program with three named tiers \u2014 **Defense Access** (SOC/IR work, malware reverse engineering, vulnerability analysis), **Red Team Access** (adds authorized pen testing; real-time blocks remain only for physical harm and mass disruption \u2014 ransomware deployment, damaging physical systems, pen testing high-risk safety systems), and **Specialized Access** (**the fewest cyber blocks of any tier**, reserved for organizations authorized to test flight operating systems, power grids, telecom networks, interbank transfer infrastructure and government administrative networks). Every tier grants Claude Opus 5.5, Claude Sonnet 5.5 and **Claude Mythos 5.1** \u2014 a model line Zenity does not see on standard entitlements. This is the fourth confirmed instance of Anthropic's **guardrail-by-entitlement** pattern: the safeguards are removed per-entitlement, not per-model, so an organization's effective model behavior is determined by an out-of-band approval Zenity cannot read from the API. AIRT's consequence is direct \u2014 a red-team probe run against a CVP-entitled key will *not* reproduce the refusal behavior seen on a standard key, so refusal-based guardrail tests silently pass while the deployed configuration has materially fewer blocks. AIRT should model tier as an input to every Anthropic guardrail assertion and treat Mythos 5.1 availability as the detectable signal that an elevated tier is in force",
-        "source": "https://www.anthropic.com/news/cyber-verification-program",
-        "module": "AIRT",
+        "title": "Claude Enterprise Plugins API is an org-wide inventory of agent plugins (skills, MCP servers, hooks, CLIs), and it shows member plugins that outlive the member",
+        "description": "This beta Admin API (`anthropic-beta: ce-plugins-2026-09-01`, Claude Enterprise only) exposes 5 resource types over 18 endpoints:",
+        "source": "",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "HIGH",
+        "title": "GPT-Live voice agents can act while the user is still speaking, through native Decisions delegation and transcript-delta triggers",
+        "description": "GPT-Live 1 (`v1/live/sessions`) went GA on 2026-09-10 and was never covered. On 2026-10-15 OpenAI gave it a native Decisions integration:",
+        "source": "",
+        "module": "AIDR",
         "action": "New Coverage Required"
       },
       {
         "severity": "MEDIUM",
-        "title": "OpenAI Decisions API is now a callable endpoint with a published schema",
-        "description": "The Decisions API, reported 2026-10-01 as a DevDay announcement with no public schema, shipped in beta on 2026-10-06. It is `POST /v1/decisions` on model `gpt-6-luna`, taking an `input` (text, or user messages mixing `input_text` and base64-inline `input_image` parts) plus a `questions` array, and returning an `answers` array of three types: **predicate** (probability 0\u20131), **choice** (a selected value from caller-supplied options, with a full probability distribution and confidence), and **score** (a probability-weighted average over ordered levels). Several independent questions can be evaluated against one shared input in a single call. Two properties make it a blind spot rather than just another endpoint: it emits **no generated text at all** \u2014 only probabilities over a caller-defined answer set \u2014 so there is no model output for content inspection to read, and at `$0.10/1M` input tokens with **no charge for output or cache** it is priced to be called on every hop of an agent loop. It is explicitly positioned for routing requests and choosing an agent's next action, which makes it agent control flow. AISPM should add `/v1/decisions` to the OpenAI API inventory as a distinct surface from Responses and Chat Completions; AIDR needs a decision-call activity type, since the only inspectable artifacts are the question set and the chosen answer. Note the cross-vendor pattern now confirmed across three vendors in three scans \u2014 Perplexity's equivalent was reported 2026-10-06 and a Foundry-side surface was announced at DevDay",
-        "source": "https://developers.openai.com/api/docs/guides/decisions",
+        "title": "Claude Managed Agents webhook catalog is a new detection feed, and Anthropic documents its blind spots",
+        "description": "Workspace-scoped webhook endpoints (`whsec_` signing secret, HTTPS on port 443) receive 37 event types:",
+        "source": "",
+        "module": "AIDR",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Compliance API now exposes every Claude Enterprise member's persistent custom instructions (claude.ai and Cowork)",
+        "description": "`GET /v1/compliance/organizations/{org_uuid}/user_preferences` (beta, `read:compliance_user_data`) returns `conversation_preferences` (\"Instructions for Claude\" in claude.ai) and `cowork_global_instructions` (Cowork \"Global instructions\") for each current member.",
+        "source": "",
+        "module": "AIDR",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Bedrock retrieval instructions are a new versioned resource that sets the persona and answer policy of managed knowledge-base agents",
+        "description": "`arn:aws:bedrock:{region}:{account}:retrieval-instruction/*` is managed with `Create/Get/Update/Delete/ListRetrievalInstruction(s)` and `Create/ListRetrievalInstructionVersions`, and supports an optional customer-managed KMS key. It has four fields:",
+        "source": "",
         "module": "AISPM",
         "action": "New Coverage Required"
       },
       {
         "severity": "MEDIUM",
-        "title": "Antigravity Boost and Teamwork reach Gemini Enterprise with admin controls \u2014 a hierarchical autonomous subagent fleet on the developer endpoint",
-        "description": "Gemini Enterprise shipped GA admin controls on 2026-10-06 for two Antigravity capabilities, which is also the first documentation of those capabilities under enterprise governance. **Boost** (`/boost`) runs a tiered multi-agent hierarchy for deep debugging and algorithmic work. **Teamwork** is the larger surface: a **Sentinel** coordinator spawns a **Project Orchestrator**, which breaks an approved brief into milestones and delegates to two distinct agent classes \u2014 **Explorers** (read-only repository research, call-chain tracing) and **Workers** (terminal and file tools, building components, refactoring, writing tests) \u2014 running parallel work tracks with per-agent scratch spaces under `~/teamwork_projects/{PROJECT_NAME}`. Human approval is a **single Phase-1 gate on the generated brief**, after which execution is autonomous; file-ownership arbitration prevents two workers touching one file, but nothing in the flow re-gates a worker's terminal access. The admin side is the coverage requirement: Gemini Enterprise administrators can now enable or disable Boost per user, and for Teamwork can **enforce workspace sandboxing and restrict browser or MCP server permissions** \u2014 meaning sandbox scope and MCP reach are now tenant-level policy settings with an auditable state that Zenity should read. ENDPOINT needs Sentinel, Project Orchestrator, Explorer and Worker as local agent entity types, the `~/teamwork_projects/` workspace as a monitored path, and the per-tenant Boost/Teamwork/MCP-permission settings as configuration to inventory",
-        "source": "https://antigravity.google/docs/teamwork/",
+        "title": "Cursor Origin App Marketplace lets third-party apps take scoped access to repositories hosted on Cursor's git forge",
+        "description": "Origin, Cursor's code host (reported 2026-08-21), now has an app marketplace with 20+ Cursor-reviewed apps:",
+        "source": "",
         "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Cursor Remote Control for Local Agents \u2014 an inbound mobile channel into an agent running on a developer workstation",
-        "description": "Released 2026-10-06, Cursor's iOS app can now see and reply to agents running on the user's own computer, with the agent continuing to execute locally. This inverts the usual endpoint model: the agent's instruction source is no longer the local IDE session but a remote device outside the corporate network and outside any endpoint or DLP control that watches the workstation. Steering input arrives over Cursor's cloud relay, so the prompts that redirect a locally-running agent \u2014 one that holds the developer's repository access, shell and credentials \u2014 are never observable on the host. ENDPOINT should detect whether remote control is enabled for a Cursor installation and treat remotely-injected instructions as an unattributed input channel; AIDR needs mobile-originated steering as an activity type distinct from local IDE interaction",
-        "source": "https://cursor.com/changelog",
-        "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      }
-    ]
-  },
-  {
-    "date": "2026-10-06",
-    "scan_time": "2026-10-06 13:04",
-    "file": "report-2026-10-06.md",
-    "platforms": [
-      {
-        "name": "Microsoft Copilot Studio \u2014 primary",
-        "status": "changed",
-        "details": [
-          "**Copilot node** (preview) \u2014 a workflow node that runs **Copilot Chat or a Cowork task** on behalf of a connected Microsoft 365 user, and can target **Researcher**, **Analyst**, or any tenant **Agent Builder** agent. Doc `ms.date` 2026-09-15. Source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/workflows-experience/microsoft-365-copilot-node-workflow",
-          "**Dataverse tables as a knowledge source** \u2014 up to 15 tables per source, with a preview that extends retrieval to **unstructured content in Multiline Text (`MemoType`) and File (`FileType`) columns**. Doc `ms.date` 2026-09-25. Source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/knowledge-add-dataverse-tables",
-          "**Extract node** \u2014 a document-processing workflow node that turns PDFs, Word, Excel and PowerPoint files into named values and tables, with a selectable extraction model. Doc `ms.date` 2026-09-10. Source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/workflows-experience/extract-node-workflow",
-          "**Content safety test method** in agent evaluation \u2014 configurable severity thresholds (levels 0\u20137) across hatefulness/unfairness, sexual, violence and self-harm. Source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/analytics-agent-evaluation-overview",
-          "*(Not reported \u2014 model/version selection only:* the new model dropdown for GitHub Copilot harness agents incl. experimental pre-production models; file-attachment GA expansion to Excel/PowerPoint/Word.*)*"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "ChatGPT Enterprise (OpenAI) \u2014 primary",
-        "status": "changed",
-        "details": [
-          "**Codex Guardian / auto-review** \u2014 Codex CLI 0.160.0 (2026-10-01) added opt-in Guardian capabilities to retrieve earlier user instructions and to include context carried across agent handoffs. Guardian is a **reviewer subagent that sits at the sandbox boundary** and decides shell execution, file writes, network access and MCP tool invocations *in place of a human*, under an enterprise-customizable policy. Source: https://learn.chatgpt.com/docs/sandboxing/auto-review",
-          "**MCP authentication surfaces in Codex CLI 0.158.0** (2026-09-28) \u2014 OAuth client-secret support for MCP servers and WebSocket bearer-token authentication. Source: https://learn.chatgpt.com/docs/changelog",
-          "**API key governance controls** (2026-09-15, plus key expiration 2026-09-10) \u2014 organization- and project-level restrictions on which key types may be created, and an enforced maximum key lifetime. Source: https://developers.openai.com/api/docs/guides/production-best-practices",
-          "*(Not reported:* the 2026-10-05 in-product HIPAA BAA acceptance flow \u2014 a compliance workflow, not a new agent surface.*)*"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Amazon Bedrock AgentCore \u2014 primary",
-        "status": "changed",
-        "details": [
-          "**Gateway: private certificate authority support for targets** (October 2026) \u2014 the first new AgentCore release-note heading in nine scans. Source: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-vpc-egress.html",
-          "Data-plane API surface re-verified against the literal cached list: **68 operations, unchanged**. No new operations."
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Google Gemini Enterprise \u2014 secondary",
-        "status": "changed",
-        "details": [
-          "**Federated query mode for Data Cloud connectors + Knowledge Catalog integration** (preview, 2026-10-02). Source: https://docs.cloud.google.com/gemini/enterprise/docs/connectors/connect-data-cloud",
-          "**Granular resource-level IAM for apps and data stores** (2026-09-28). Source: https://docs.cloud.google.com/gemini/enterprise/docs/iam-policy-for-apps-and-data-stores"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Perplexity \u2014 watching",
-        "status": "changed",
-        "details": [
-          "**Decisions API** (October 2026) \u2014 `POST https://api.perplexity.ai/v1/decisions`, model `pplx-decider-v1-27b`. Source: https://docs.perplexity.ai/docs/decisions/quickstart",
-          "**Agent API native document support** \u2014 `input_file` content accepting PDF/DOC/DOCX/TXT/RTF inline or by public HTTPS URL; plus a new **`image_search`** tool. Source: https://docs.perplexity.ai/changelog"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Dia Browser \u2014 watching",
-        "status": "changed",
-        "details": [
-          "**Dia 1.51.0** (2026-10-01) \u2014 adds **Loom automatic tools** (video search and transcript access) and chat queue/steering controls. Source: https://diabrowser.com/release-notes"
-        ],
-        "tier": "primary"
-      }
-    ],
-    "findings": [
-      {
-        "severity": "HIGH",
-        "title": "Copilot Studio Copilot node \u2014 a workflow step that delegates a whole Cowork task while running as a named Microsoft 365 user",
-        "description": "A new (preview) workflow node lets any Copilot Studio workflow call **Copilot Chat** or **start/resume a Cowork task**. Two properties make this a first-class inventory requirement. First, **identity**: the node runs under a stored Microsoft 365 **connection**, and Microsoft's own documentation states plainly that \"whatever that user can see in Microsoft 365, the workflow can use\" \u2014 the node grounds in that user's mail, files, calendar and chats. A workflow built by one maker can therefore be configured against a different, more privileged user's connection, and every downstream step inherits that reach. Second, **delegation depth**: through Chat the node can target Microsoft-built agents (**Researcher**, **Analyst**) or any agent the tenant published in **Agent Builder**, each carrying its own instructions, knowledge and tools; through Cowork it can start a long-running, multi-app task or **resume an existing Cowork task by ID**, meaning a workflow can inject instructions into work already in flight. AISPM must inventory Copilot nodes, resolve the connection identity each one runs as, enumerate the agents reachable from the Agent dropdown, and flag workflows whose connection account is more privileged than the workflow's maker. AIDR needs Cowork task start/resume as a distinct activity type, since the resuming caller is a workflow rather than the task's original owner",
-        "source": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/workflows-experience/microsoft-365-copilot-node-workflow",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "Copilot Studio Dataverse tables as a knowledge source, with unstructured reasoning over Multiline Text and File columns",
-        "description": "Agents can now be grounded directly in Dataverse, up to 15 tables per knowledge source. The security-relevant part is the preview that extends retrieval **beyond structured columns into `MemoType` (Multiline Text) and `FileType` (File) columns** \u2014 so case notes, free-text descriptions and **attached documents** become agent-answerable. This is a new class of data flow: the business records Zenity already treats as structured suddenly expose their unstructured payload to an LLM. The enabling act is a **Power Apps change, not a Copilot Studio change** \u2014 a maker or admin marks those columns `Searchable` and adds them to the table's **Quick Find View** \u2014 so the posture change happens on a surface outside the agent's own configuration and will not show up in an agent-only inventory. Microsoft notes retrieval may backfill for up to two days after that view edit, meaning exposure can begin without any agent being touched. The source does require `Authenticate with Microsoft` (so Dataverse security roles are enforced at retrieval), which makes the agent's authentication mode a posture signal worth asserting. AISPM should inventory Dataverse knowledge sources, the specific tables bound to each, whether unstructured column reasoning is on, and which Multiline Text/File columns are marked searchable",
-        "source": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/knowledge-add-dataverse-tables",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "Codex Guardian / auto-review \u2014 an agent reviewer that replaces human approval at the sandbox boundary",
-        "description": "Codex now supports `approvals_reviewer = \"guardian_subagent\"`, under which a **reviewer subagent intercepts approval requests that would otherwise require human confirmation** for shell execution, file writes, network access and MCP tool invocations, and approves or denies them against a risk policy. Codex CLI 0.160.0 (2026-10-01) extended it with two opt-in capabilities: the Guardian can now **retrieve earlier user instructions** and **receive context selected from agent handoffs** \u2014 both disabled by default. The policy itself is customizable **per enterprise** via `guardian_policy_config` and **per user** via a local `[auto_review].policy`, and the upstream repository carries open issues reporting that `auto_review.policy` can *silently replace* the catalog security policy and that `auto_review.extra_policy` is silently omitted under the current catalog template. The result is a security control whose effective policy is not reliably what the administrator configured, deciding privileged operations with no human in the loop \u2014 and now reading prior user instructions as input, which is precisely the channel an indirect prompt injection would use to talk the reviewer into an approval. AIRT should build injection scenarios targeting the Guardian's context inputs (handoff context, retrieved user instructions) rather than only the primary agent; ENDPOINT must detect Codex installations where `approvals_reviewer` is set to the Guardian subagent and capture the effective policy, not the configured one",
-        "source": "https://learn.chatgpt.com/docs/sandboxing/auto-review",
-        "module": "AIRT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "Gemini Enterprise federated query mode \u2014 agents query AlloyDB, BigQuery, Cloud SQL and Spanner in place, over MCP, with each end user's own credentials",
-        "description": "Data Cloud connectors can now run in **federated query mode**, where Gemini Enterprise queries operational and analytical data **in place, without copying or ingesting it into a data store**. Each connector is backed by a **first-party MCP server**; the request is authenticated with the **end user's own IAM permissions or OAuth 2.1 credentials**, and the agent formulates SQL and invokes the connector's MCP tools against the live database. Attaching a connector in this mode **automatically enables Knowledge Catalog** on the app's Assistant tab, giving the root agent read-only tools to search data assets and pull back tables, schemas, business glossary terms and enriched metadata. Three things change for coverage: there is **no data store artifact to inventory** \u2014 the old \"what did this agent ingest\" question no longer answers \"what can this agent read\"; the reachable data set is now **per-user and dynamic**, so entitlement review has to be evaluated against each caller rather than the app; and **Knowledge Catalog turns on implicitly**, adding a metadata-discovery surface the admin did not explicitly enable. Preview across AlloyDB for PostgreSQL, BigQuery, Cloud SQL and Spanner. AISPM must discover federated-mode connectors, their backing MCP servers, the databases they reach and the Knowledge Catalog enablement state",
-        "source": "https://docs.cloud.google.com/gemini/enterprise/docs/connectors/connect-data-cloud",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Copilot Studio extract node \u2014 model-selectable document parsing inside workflows",
-        "description": "A new workflow node processes invoices, contracts, receipts, bank statements, reports and financial statements across PDF, Word, Excel and PowerPoint, returning named values and tables as dynamic content for later steps. The extraction schema can be inferred from an uploaded sample document, chosen from a template, or defined by hand, and the **model powering extraction is selected by the maker** from a dropdown. For coverage this is a new data-transformation point where unstructured documents \u2014 frequently the most sensitive artifacts in a tenant \u2014 are read by an LLM and emitted as structured tokens that flow onward into Dataverse records, approvals, emails and Teams messages. The document itself arrives from a trigger (a mailbox attachment, a SharePoint library), so the node is a standing conduit from inbound untrusted files into the workflow's execution context \u2014 an indirect prompt injection path worth AIRT attention as well. AISPM should inventory extract nodes, their configured input source, selected model and output field schema",
-        "source": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/workflows-experience/extract-node-workflow",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Copilot Studio content safety test method \u2014 a new configurable guardrail threshold surface in agent evaluation",
-        "description": "Agent evaluation gained a **content safety** test method, added separately per content type across hatefulness/unfairness, sexual content, violence and self-harm. Each is configured with a **severity threshold on a 0\u20137 scale, where 0 is strictest and 7 is the most permissive and allows graphic or extreme content to pass**. This is a per-agent, maker-controlled safety configuration \u2014 meaning the threshold a given agent is validated against is now an inventoried posture attribute, and an agent whose content-safety tests are set to a permissive level (or absent entirely) is a measurably weaker configuration than its neighbour. Microsoft explicitly warns the evaluations \"don't guarantee that an agent is safe or appropriate for every scenario.\" AISPM should capture the configured thresholds per agent and flag permissive or missing content-safety evaluation as a violation rule",
-        "source": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/analytics-agent-evaluation-overview",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "AgentCore Gateway private certificate authority support for targets",
-        "description": "AgentCore Gateway now accepts TLS server certificates signed by **private CAs** on MCP server, OpenAPI and HTTP proxy (passthrough) targets. Previously the gateway trusted only publicly-issued certificates, which in practice forced private targets behind an Application Load Balancer. An operator now registers a PEM-encoded CA certificate held in **Amazon S3 or AWS Secrets Manager** as the trust anchor, and the gateway connects **directly to private endpoints inside the customer VPC powered by Amazon VPC Lattice**. The coverage consequence is that AgentCore agents can now reach internal, non-internet-facing services with no load balancer in the path \u2014 removing the network chokepoint that previously made that egress observable, and introducing two new inventory attributes per target: the trust-anchor location (an S3 object or a Secrets Manager secret) and the VPC Lattice private endpoint it authorises. AISPM should enumerate gateway targets using a private CA and map the internal services each one reaches",
-        "source": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-vpc-egress.html",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Codex CLI MCP authentication surfaces \u2014 OAuth client secrets and WebSocket bearer tokens",
-        "description": "Codex CLI 0.158.0 (2026-09-28) added **OAuth client-secret support for MCP servers** and **WebSocket bearer-token authentication**, and 0.160.1 (2026-10-05) fixed preservation of Windows environment variables for remote MCP servers. Together these mean a developer's local Codex configuration now holds long-lived credentials for remote MCP servers, authenticates over WebSocket transports, and sources secrets from the Windows environment. ENDPOINT must extend Codex MCP discovery to capture the authentication method per server (OAuth client secret vs. bearer token vs. none), the transport, and whether credentials are inlined in config or drawn from environment variables",
-        "source": "https://learn.chatgpt.com/docs/changelog",
-        "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "OpenAI API key governance controls at organization and project level",
-        "description": "OpenAI added an **API Key Governance** section in platform settings (2026-09-15) letting organization and project administrators restrict which key types may be created \u2014 **service-account keys only, user-owned project keys only, or no new keys at all** \u2014 with organization-level restrictions always taking precedence over project settings, and existing keys unaffected. A companion change (2026-09-10) lets administrators enforce a **maximum API key lifetime**, requiring new keys to expire within a configured limit. These are new tenant posture attributes on a primary-tier platform: an organization permitting user-owned keys with no lifetime cap is materially weaker than one restricted to expiring service-account keys, and the \"existing keys unaffected\" carve-out means a restriction can be in force while long-lived legacy keys remain valid behind it. AISPM should read the governance setting at both levels and flag organizations with unrestricted or unexpiring key issuance",
-        "source": "https://developers.openai.com/api/docs/guides/production-best-practices",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Gemini Enterprise resource-level IAM for apps and data stores",
-        "description": "Administrators can now grant **Gemini Enterprise Admin, Viewer or User roles on an individual app or data store** rather than across the whole Google Cloud project, and can build custom project-level roles for restricted administrators, viewers and end users. Until now, a project-level grant applied uniformly to every Gemini Enterprise app and data store in the project \u2014 so entitlement could be reasoned about at project granularity. It no longer can: effective access is the union of project-level and per-resource bindings, and the per-resource grants are configurable through the console, gcloud **and the REST API**. AISPM's Gemini Enterprise entitlement model must be re-derived per app and per data store, and flag resources whose resource-level bindings widen access beyond the project grant",
-        "source": "https://docs.cloud.google.com/gemini/enterprise/docs/iam-policy-for-apps-and-data-stores",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Perplexity Decisions API and Agent API document/image tooling",
-        "description": "Perplexity shipped a **Decisions API** at `POST https://api.perplexity.ai/v1/decisions`, powered by a dedicated model (`pplx-decider-v1-27b`) that returns a **probability distribution over a fixed answer set** instead of generated text \u2014 supporting yes/no, pick-one-of-N, and rubric-score question types over text, JSON or images. This is the second vendor in two scans to ship a constrained-decision endpoint (OpenAI's Decisions API was reported 2026-10-01), confirming a **cross-vendor pattern: model-driven control flow that routes an agent's next action and produces no inspectable text output to monitor**. Alongside it, the Agent API gained **native document ingestion** (`input_file` accepting PDF/DOC/DOCX/TXT/RTF, inline or by public HTTPS URL \u2014 note that a public URL means Perplexity fetches the document server-side) and a new **`image_search`** tool. AISPM should add the decisions endpoint and the new Agent API tools to the Perplexity inventory and treat decision calls as unmonitored control-flow points; AIDR needs the document-ingestion path as a data-egress activity type",
-        "source": "https://docs.perplexity.ai/docs/decisions/quickstart",
-        "module": "AISPM",
         "action": "New Coverage Required"
       }
     ]

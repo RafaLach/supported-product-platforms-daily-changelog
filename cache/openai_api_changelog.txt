@@ -1,21 +1,13 @@
 # OpenAI API changelog (literal entry list)
-# Captured 2026-10-06 from https://developers.openai.com/api/docs/changelog
+# Captured 2026-10-20 from https://developers.openai.com/api/docs/changelog
 # This is the API/model/tool launch feed — SEPARATE from learn.chatgpt.com/docs/changelog.
-# NOTE: store the LITERAL entry list here, never a prose summary.
-
-2026-10-05  In-product flow for HIPAA compliance support in API Organization settings (accept BAAs)
-2026-09-29  Computer use in the Agents API
-2026-09-29  GPT-6.1 Sol, with multi-agent support in beta
-2026-09-29  Ultrafast mode for GPT-6 Astra (service_tier: "ultrafast")
-2026-09-25  Fixed image encoding bug affecting GPT-6 Sol and GPT-6 Luna vision
-2026-09-22  GPT-6 Sol and GPT-6 Luna reasoning models (text + image input)
-2026-09-15  API key creation governance controls at organization and project levels
-2026-09-10  Project API key expiration dates with enforcement options
-2026-09-10  Agents API public beta
-2026-09-10  GPT-Live 1 GA
-2026-09-08  Prompt Cache Diagnostics GA in Responses API
-2026-09-08  GPT Image 2.5 Sunburst and Flare
-2026-09-08  GPT-Rosalind GA
-2026-09-03  GPT-6 Astra; async tool calling; mid-turn steering; mid-conversation reasoning effort changes
-2026-09-02  Error taxonomy split: slow_down (429) vs server_is_overloaded (503)
-2026-09-01  IPv6 support on api.openai.com
+2026-10-16  Prompt-to-voice custom voices (v1/audio/voices type=prompt) for all; 9 new GPT-Live voices — REPORTED 10-20
+2026-10-15  GPT-Live native Decisions integration (session.delegation type=decisions; session.triggers on transcript deltas) — REPORTED 10-20
+2026-10-08  Ultrafast service_tier for gpt-6.1-sol
+2026-10-07  chat-latest refresh
+2026-10-06  Decisions API beta (reported 10-06); usage tiers 5->3
+2026-10-05  HIPAA self-serve BAA
+2026-09-29  Computer use in Agents API; GPT-6.1 Sol
+2026-09-22  GPT-6 Sol + Luna
+2026-09-15  API key creation governance
+2026-09-10  GPT-Live 1 GA (was never reported — folded into the 10-20 finding); Agents API public beta; project key expiration
