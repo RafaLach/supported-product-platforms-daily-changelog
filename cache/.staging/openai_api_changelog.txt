@@ -1,0 +1,8 @@
+developers.openai.com/api/docs/changelog — literal list, captured 2026-10-20
+2026-10-16  Prompt-to-voice custom voices (v1/audio/voices type=prompt) GA to all; 9 new GPT-Live voices
+2026-10-15  GPT-Live native Decisions integration (session.delegation type=decisions; session.triggers on transcript deltas)
+2026-10-08  Ultrafast service_tier for gpt-6.1-sol
+2026-10-07  chat-latest refresh
+2026-10-06  Decisions API beta (reported 10-06); usage tiers 5->3
+2026-10-05  HIPAA self-serve BAA
+2026-09-10  GPT-Live 1 GA (NEVER REPORTED until 2026-10-20); Agents API public beta; project key expiration

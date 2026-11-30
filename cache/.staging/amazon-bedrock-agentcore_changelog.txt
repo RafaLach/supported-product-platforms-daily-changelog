@@ -1,0 +1,6 @@
+AgentCore release notes — October 2026 headings, captured 2026-10-20
+Evaluations: Failure analysis insights for batch evaluations (Builtin.FailureAnalysis, insightResults)
+Memory: Time-to-live for long-term memory records (recordExpirySpecification; bedrock-agentcore:UpdateMemoryRecordExpirySpecification)
+Memory: Consumption-based pricing for short-term memory
+Gateway: Private certificate authority support for targets (reported 10-06)
+September: Harness interactive shells; custom OpenAI-compatible endpoints; lifecycle hooks; Evaluations TS; Consent Portal

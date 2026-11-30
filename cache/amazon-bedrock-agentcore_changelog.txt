@@ -1,9 +1,30 @@
 SOURCE: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/release-notes.html
 (the configured doc-history.html does not render — use release-notes.html)
-CAPTURED: 2026-10-20
-OCTOBER 2026 headings (literal):
-- Evaluations: Failure analysis insights for batch evaluations (Builtin.FailureAnalysis, insightResults) — not reported (evaluator, no new surface)
-- Memory: Time-to-live for long-term memory records (recordExpirySpecification; new IAM bedrock-agentcore:UpdateMemoryRecordExpirySpecification) — not reported
-- Memory: Consumption-based pricing for short-term memory — pricing
-- Gateway: Private certificate authority support for targets — reported 10-06
-SEPTEMBER 2026 headings: Harness interactive shells; Harness custom OpenAI-compatible endpoints; Harness lifecycle hooks; Evaluations TypeScript; Consent Portal for AgentCore Identity
+CAPTURED: 2026-11-30 (month headings only, no days)
+NOVEMBER 2026 headings (literal):
+- Runtime: Instances in AWS GovCloud (US-West)
+- Identity: Runtime identity SLR policy — GetWorkloadAccessToken* scoped to all resources
+- Gateway: STREAM response interceptors
+- Runtime: Instances G7 GPU
+- Runtime: nested virtualization on Instances — REPORTED 11-30
+- Agent Registry: searchType KEYWORD/SEMANTIC/HYBRID + pagination
+- Agent Registry: skill packages + S3/GitHub sync — REPORTED 11-30
+- Resource control policies for AgentCore
+- Gateway: InboundJwtClaim/* condition keys
+- Runtime: privilege mode on Instances — REPORTED 11-30
+- Gateway: AWS Marketplace connector (x402) — REPORTED 11-30
+- Runtime: S3 bucket mount (s3BucketMount)
+- Evaluations: dataset evaluation; dataset generation; Insights (Agent Insight Store)
+- Web search: 5,000 free monthly queries
+- Runtime: Instances in six more Regions; VPC use1-az6; V2 in nine more Regions; V2 in five more Regions
+- Harness: IAM auth with remote MCP servers (mentions "Amazon WorkSpaces for AI agents" — no doc page found)
+- Runtime: build warmup lifecycle hook (hooksConfiguration); 10 GB images; resource configurations; 250 connections; OverheadLatency metric
+- Harness: Strands-powered managed defaults + built-in tools — REPORTED 11-30
+- Gateway: domainOverride for JWT gateways
+- Web Search: InvokeWebSearch API
+- Gateway: Web Answer connector GA
+- Runtime: MCP protocol 2026-07-28
+OCTOBER 2026 headings (literal): V2 env var 4 KB; session context keys; FUSE mounts; Agent Registry 4 more Regions;
+  custom multi-dimension evaluators; Gateway InvokeModel on inference targets (bedrock-runtime connector); Gateway model
+  fallback; Gateway Step Functions connector; Runtime session endpoints (reported 09-26); AgentCore CLI 1.0;
+  failure analysis; memory record TTL; STM pricing; Gateway private CA (reported 10-06)

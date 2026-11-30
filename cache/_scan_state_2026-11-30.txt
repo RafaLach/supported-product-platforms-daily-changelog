@@ -1,0 +1,35 @@
+Scan 2026-11-30 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-10-20 (41-day delta, Ignite 2026 inside window). 20 findings, 9 platforms (+Kiro).
+
+REPORTED 11-30: Anthropic self-hosted CMA; Bedrock trusted access programs (anthropic-efs/edc, aws_review); OpenAI Agents
+  automations; OpenAI auto_review; Copilot Studio MCP/A2A channels; Copilot Studio agent accounts; Agent 365 connected
+  platforms; AgentCore harness managed defaults; AgentCore privilege mode + nested virt; Agent Registry skill packages;
+  AgentCore Marketplace connector; Claude message threads; Claude Tag API; Claude security posture + IP allowlist + web
+  fetch toggle; Claude Linked billing; Work IQ writes default-on; GPT-Live outbound SIP + Live MCP; Antigravity CLI in
+  Workbench; Cursor Agent SDK + Live Apps; Kiro for VS Code + PermissionRequest hooks.
+
+AGENTCORE API OPS: 68, literal list = cache/aws_agentcore_api.txt + InvokeWebSearch (cache file edit was permission-blocked;
+  add InvokeWebSearch to it).
+
+SECONDARY / WATCHING STATE:
+  COPILOT STUDIO whats-new: ms.date 2026-11-04, newest section October 2026 (15 items; 3 reported).
+  FOUNDRY whats-new: title "August 2026", ms.date 2026-10-30. devblogs Ignite posts (11-18..11-24) NOT opened page-by-page:
+    voice agents GA, external-agent registration GA, toolbox tool policy (preview), hosted agents on customer AKS (early Dec),
+    browser automation VNet/Key Vault, Foundry IQ knowledge graphs. -> OPEN NEXT SCAN.
+  AGENT 365 blog: 11-17 Ignite post read; Tools Registry GA, plugin/skill governance GA, MCP Firewall (GSA, preview, no doc).
+  GEMINI ENTERPRISE: newest 2026-11-13 (3LO auth manager A2A GA; single-user quota for Antigravity).
+  VERTEX: newest 2026-11-16 (Workbench). Gen AI release notes (vertex-ai/generative-ai/docs/release-notes) NOT fetched.
+  SERVICENOW brazil rn-summary-highlights: updated 2026-11-19; only A–C read verbatim. Tail (ITSM/ITOM/Retail/SPM MCP servers,
+    AI Agent Topology Mapping, AI Control Tower) UNVERIFIED -> re-read next scan.
+  SALESFORCE: Winter '27 live; newsroom to 11-19; Copilotforce undated.
+  CURSOR: newest 11-06 Voice Chat.  DEVIN DESKTOP: newest v3.15.14 (11-25).  DIA: newest 1.57.0 (11-12).
+  PERPLEXITY: Nov + Oct read in full (Orchestrator API, Audit API, Monitor/Context/Batch APIs — not reported, watching tier).
+  KIRO: newest 11-27 (GPT 6 Luna). Unfetched patch pages: CLI 3.6.1/3.6.2, IDE 1.5.37/1.5.44/1.5.49, Crew 0.13.1.
+  Q DEVELOPER: 11-05 console chat -> "AWS assistant". Q BUSINESS: nothing since July.
+
+GAPS CARRIED:
+  * Codex changelog 2026-10-17..11-05 unread (learn.chatgpt.com serves truncated at 11-06; github codex releases page 3+).
+  * Claude apps release notes (support.claude.com/en/articles/12138966-release-notes) and Claude Code CHANGELOG never fetched.
+  * "Amazon WorkSpaces for AI agents" named in AgentCore harness note; no doc page found.
+
+HOUSEKEEPING: cache/.staging/ still holds 6 stale 10-20 staging files — delete it.

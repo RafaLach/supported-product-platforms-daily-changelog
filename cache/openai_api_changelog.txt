@@ -1,13 +1,25 @@
 # OpenAI API changelog (literal entry list)
-# Captured 2026-10-20 from https://developers.openai.com/api/docs/changelog
+# Captured 2026-11-30 from https://developers.openai.com/api/docs/changelog
 # This is the API/model/tool launch feed — SEPARATE from learn.chatgpt.com/docs/changelog.
-2026-10-16  Prompt-to-voice custom voices (v1/audio/voices type=prompt) for all; 9 new GPT-Live voices — REPORTED 10-20
-2026-10-15  GPT-Live native Decisions integration (session.delegation type=decisions; session.triggers on transcript deltas) — REPORTED 10-20
-2026-10-08  Ultrafast service_tier for gpt-6.1-sol
-2026-10-07  chat-latest refresh
-2026-10-06  Decisions API beta (reported 10-06); usage tiers 5->3
-2026-10-05  HIPAA self-serve BAA
-2026-09-29  Computer use in Agents API; GPT-6.1 Sol
-2026-09-22  GPT-6 Sol + Luna
-2026-09-15  API key creation governance
-2026-09-10  GPT-Live 1 GA (was never reported — folded into the 10-20 finding); Agents API public beta; project key expiration
+2026-11-24  chat-latest update; healthcare model configurations for Responses
+2026-11-19  gpt-live-1.1; Live WebRTC standby
+2026-11-17  GPT-6.2 Astra + Sol; 2h/8h background completion windows
+2026-11-16  omni-moderation-csam-latest (approved orgs)
+2026-11-05  gpt-6-cyber (Daybreak setup)
+2026-11-04  gpt-image-2.6 sunburst/flare
+2026-11-02  GPT-Live outbound SIP calling for all orgs — REPORTED 11-30
+2026-10-30  Agents API session tool updates, async compaction, experimental.time_awareness; review auto_review — REPORTED 11-30; gpt-6-rosalind
+2026-10-28  ChatGPT Pro/Business API credits
+2026-10-26  gpt-6.1-terra
+2026-10-23  Agents API scheduled automations (v1/agents/automations) — REPORTED 11-30
+2026-10-22  Decisions API GA
+2026-10-21  Per-project service tiers
+2026-10-20  12-hour prompt caching
+2026-10-16  Prompt-to-voice — REPORTED 10-20
+2026-10-15  GPT-Live native Decisions — REPORTED 10-20
+SDK (openai-python v3.35.0..v3.60.0, openai-node v7.37.0..v7.65.0, 10-17..11-26):
+  Live MCP server config (11-18) — REPORTED 11-30; workload identity providers + federation rules (11-03);
+  org external key management (10-31); agent session spending limits (11-23) + spend alerts (11-26);
+  session vault updates (11-26); Vertex AI support for Responses (10-21); custom voice consent mgmt (10-21);
+  AU/IN/JP residency (11-05)
+CODEX (learn.chatgpt.com/docs/changelog): read 11-06..11-24 only; 10-17..11-05 NOT READ (page served truncated).

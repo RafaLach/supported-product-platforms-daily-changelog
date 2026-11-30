@@ -1,0 +1,4 @@
+cursor.com/changelog — captured 2026-10-20
+2026-10-16  Cloud Agent Canvases (shareable by link) + Environments API (beta) + 300-repo environments
+2026-10-13  Origin App Marketplace (20+ third-party apps; Origin API; publish/review flow)
+2026-10-06  Remote Control for local agents (reported 10-07)

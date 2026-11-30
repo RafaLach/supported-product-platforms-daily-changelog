@@ -1,0 +1,9 @@
+Anthropic API release notes — literal list, captured 2026-10-20 (platform.claude.com/docs/en/release-notes/api)
+2026-10-15  Models API capabilities.thinking.types.between_tools
+2026-10-15  Compliance API GET /v1/compliance/organizations/{org_uuid}/user_preferences (beta, read:compliance_user_data)
+2026-10-15  Fast mode out of research preview for Opus 5.5; fast mode on Claude in Microsoft Foundry
+2026-10-14  OpenTelemetry export (beta) — SDK spans + API telemetry destinations (Console / Admin API, telemetry-destinations-2026-08-11)
+2026-10-14  Managed Agents scheduled deployments on Claude Platform on AWS
+2026-10-09  Managed Agents dynamic workflows (REPORTED 10-11)
+2026-10-08  Compliance API unified-Claude chats; Claude Docs Word export
+2026-10-07  Haiku 5.5; SDK browser/computer toolsets; web_fetch prior-context rule; allowed_hosts on web tools

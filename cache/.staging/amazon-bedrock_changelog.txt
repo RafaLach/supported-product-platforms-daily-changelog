@@ -1,0 +1,5 @@
+Bedrock doc-history — top entries, captured 2026-10-20
+2026-10-19  Retrieval instructions for agentic retrieval (CreateRetrievalInstruction etc., retrievalInstructionConfiguration on AgenticRetrieveStream)
+2026-10-18  Structured outputs for Claude on bedrock-runtime and bedrock-mantle
+2026-10-06  Kimi K3 India CRIS
+2026-09-29  GPT-6.1 Sol model card

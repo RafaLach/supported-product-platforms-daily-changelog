@@ -1,0 +1,24 @@
+Secondary/watching feeds — captured 2026-10-20
+
+DEVIN DESKTOP (docs.devin.ai/desktop/changelog; windsurf.com/changelog 308)
+2026-10-12  v3.10.67 MCP rev 2026-07-28; admin extension marketplace URL lock; private-preview enterprise remote MCPs from Devin Cloud
+2026-09-29  v3.10.48 Sign in with ChatGPT
+
+GEMINI ENTERPRISE (docs.cloud.google.com/gemini/enterprise/docs/release-notes)
+2026-10-16  citation_mappings for custom MCP data stores GA; Workflow Builder -> Confluence DC, Jira DC
+2026-10-15  Claude Opus 5.5 / Sonnet 5.5 in Gemini Enterprise app GA
+2026-10-14  Gemini 3.8 Flash UK; Gemini 4 Argon in Workflow Builder (default-on 10-27)
+2026-10-13  Gemini 4 Argon web/mobile/AI dev tools; Workflow Builder -> Teams, Notion, Salesforce; Argon in AlphaEvolve
+
+PERPLEXITY (month-only dates)
+NEW since 10-11: require_approval for mcp/connector tools; GPT-6 Astra + DeepSeek V4 Pro; Gemini 4 Argon; Nemotron 3.5 Super; xhigh 512k; pplx-decider-v1.2 + flash-v1.2
+PREVIOUSLY REPORTED: Decisions API, native document input, image_search, sandbox extraction usage, Fast Search presets
+
+CODEX (learn.chatgpt.com/docs/changelog; developers.openai.com/codex/changelog 308)
+10-14 GPT-5.5 retirement; 10-09 Composer predictions; 10-08 app 26.1007 + Sol Ultrafast; 10-07 app 26.1002, iOS 1.2026.272
+
+DIA: 2026-10-15 1.53.0 Arc GitHub Live Folders import; chimes; faster first answers; response depth
+ANTHROPIC NEWS: 10-18 public benefit fund; 10-15 independent evaluators; 10-14 midterms; 10-14 Singapore; 10-08 usage policy / Genesis / Cyber Mission
+SALESFORCE NEWS: 10-19 Spain $1B; 10-15 Tottenham Agentforce; 10-13 two stories; 10-12 acquire Loops. No launches, no Winter '27.
+COPILOT STUDIO whats-new: ms.date 2026-10-05, tops out at September (all reported 10-06)
+FOUNDRY whats-new: still August 2026 (ms.date 2026-09-01) — frozen

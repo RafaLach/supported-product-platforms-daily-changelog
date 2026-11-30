@@ -1,5 +1,7 @@
 SOURCE: https://cursor.com/changelog
-FETCHED: 2026-10-20
-2026-10-16  Cloud Agent Canvases (shareable by link) + Environments API (beta) + 300-repo environments
-2026-10-13  Origin App Marketplace (20+ third-party apps; Origin API; publish/review flow) — REPORTED 10-20
-2026-10-06  Remote Control for local agents (reported 10-07)
+FETCHED: 2026-11-30
+2026-11-06  Voice Chat with Agents (Grok Voice)
+2026-11-05  Build Live Apps — REPORTED 11-30
+2026-10-20  Agent SDK GA — REPORTED 11-30 (docs pages 404)
+2026-10-16  Cloud Agent Canvases + Environments API (beta)
+2026-10-13  Origin App Marketplace — REPORTED 10-20
