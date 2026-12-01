@@ -1,0 +1,56 @@
+# Feed deltas captured 2026-12-01 (edits to the per-feed cache files were permission-blocked; merge these in next scan)
+
+## anthropic_api_releasenotes (https://platform.claude.com/docs/en/release-notes/api)
+2026-11-30  Analytics API GET /v1/organizations/analytics/projects (beta); Compliance API covers new projects experience
+            (is_coordinated=true, chan_ IDs, remote sessions project_ids[] filter) — REPORTED 12-01;
+            Sonnet 4.5 retired; fast mode removed for Opus 4.8 (deprecations, not reported)
+
+## claude_apps_releasenotes (https://support.claude.com/en/articles/12138966-release-notes) — FIRST FETCH
+2026-11-30  Projects (beta) for Team and Enterprise (Project coordinator; Team default-on 12-09) — REPORTED 12-01
+2026-11-24  Monthly recap out of beta
+2026-11-24  Install artifacts as apps (beta) — REPORTED 12-01
+2026-11-24  Send files to connected apps and save files from them (beta) — REPORTED 12-01
+2026-11-20  Refreshed Claude Mobile
+2026-11-20  Computer use (beta) for Team and Enterprise — REPORTED 12-01
+2026-11-17  Release channel in Claude Desktop (Stable/Latest)
+
+## anthropic_news: newest post 2026-11-20 (IPO closing). No change.
+
+## openai_api_changelog: no entries after 2026-11-24.
+SDK: openai-python v3.61.0 / openai-node v7.66.0 (2026-11-30): deprecate Evals and saved prompt references only.
+Codex (learn.chatgpt.com): newest 2026-11-24 Codex CLI 0.172.0, unchanged. 10-17..11-05 still unread.
+
+## amazon-bedrock-agentcore_changelog (release-notes.html): 34 November headings, no December section. New at top:
+- Payments: Accept payments for agentic commerce with Amazon Pay, Stripe, and PayPal — REPORTED 12-01
+- Runtime: Mount Amazon EFS and Amazon S3 Files in PUBLIC mode (Preview) — REPORTED 12-01
+- Harness: Connect agents to external tools with connections (Preview) — REPORTED 12-01
+AgentCore API ops: 75 (literal list written to aws_agentcore_api.txt).
+
+## amazon-bedrock_changelog: newest 2026-11-25 watermarking. No change.
+## amazon-q: Q Developer newest 2026-11-05; Q Business newest 2026-07-31. No change.
+
+## aws_whats_new_rss (https://aws.amazon.com/about-aws/whats-new/recent/feed/) — re:Invent 2026, items 11-29..11-30
+REPORTED 12-01: AgentCore payments agentic commerce; AgentCore harness connections (preview); S3 Files mount from agents
+  outside VPC; Bedrock Guardrails stateful guardrails (gated preview, InvokeGuardrailChecks); IAM Credential Broker (preview);
+  WorkSpaces agentic (preview); AWS Quick Kiro integration + shared license.
+NOT REPORTED: AgentCore runtime x86; Transform mainframe build agent; CloudWatch Observations/profiles; SageMaker AI optimizer
+  and asset cataloging; AWS Quick for industries (preview, starter plugins); Quick Docs; Quick proactive; Glue semantic search
+  for agents; Connect simulated customers / AI agent eval scores / ACXD Terraform; Amplify; CFN proactive controls; FDE competency.
+
+## microsoft: Copilot Studio whats-new still October 2026 (ms.date 11-04, updated 11-12). Released versions stale at 2026.6.3.
+  Foundry whats-new still "August 2026" (updated 11-24). Azure OpenAI whats-new May 2026. M365 admin Aug 2026.
+  Agent 365 /whats-new 404.
+## foundry Ignite devblogs (11-18..11-24) opened: voice agents GA + external-agent registration GA REPORTED 12-01.
+  Not reported: tool policy (preview, no learn doc); hosted agents on customer AKS (not released; preview "early December");
+  browser automation private access/proxy/secret mgmt (preview, extends GA tool); Foundry IQ knowledge graphs (preview, no learn doc).
+
+## gemini_enterprise: newest 2026-11-13. No change.
+## vertex: 2026-11-30 Antigravity CLI GA in Workbench, on by default (preview reported 11-30). Gen AI release notes newest 2026-05-26.
+## servicenow brazil highlights D–Z read: ITSM MCP Server, ITOM MCP Server Console, AI Agent Topology Mapping (Foundry),
+  role masking for AI agents. Context only (extends MCP Server Console reported 08-10). "graduated containment" phrase unverified.
+## salesforce: 11-30 two AWS partnership stories (headline only). Winter '27 unchanged.
+## cursor: newest 11-06. dia: newest 1.57 (11-12). devin desktop: v3.15.14 (11-25).
+## kiro (not in sources.json): 2026-11-30 IDE 1.6.2 / CLI 3.8.0 / Web memory sync + import from Claude Code/Codex — REPORTED;
+  Crew 0.14.0 Shared Kiro Crew — REPORTED; Enterprise Management GA (preview reported 11-30, not re-reported).
+## perplexity: November headings incl. perplexity_context MCP tool, Computer MCP server incognito/usage_get, Time Machine,
+  Monitor agent monitors. Watching tier, not reported.

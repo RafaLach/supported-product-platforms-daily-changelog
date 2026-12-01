@@ -1,0 +1,25 @@
+Scan 2026-12-01 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-11-30 (1-day delta, re:Invent 2026 announcements 11-29/11-30). 15 findings, 5 platform groups.
+
+REPORTED 12-01: WorkSpaces for AI agents; AgentCore harness connections; IAM Credential Broker; Claude new projects
+  (Project coordinator); Claude Desktop computer use Team/Ent; AgentCore Payments agentic commerce (7 new ops, 75 total);
+  AgentCore Runtime EFS/S3 Files PUBLIC mode; Bedrock Guardrails InvokeGuardrailChecks; Claude connector file transfers;
+  Claude artifacts as desktop apps; Foundry voice agents GA; Foundry external-agent registration GA; Quick -> Kiro/Claude
+  Code over ACP; Shared Kiro Crew; Kiro memory sync + import from Claude Code/Codex.
+
+FEED STATE: see cache/feeds_delta_2026-12-01.txt (per-feed edits were permission-blocked; merge next scan).
+
+WATCH NEXT:
+  * re:Invent continues through the week — re-read the AWS What's New RSS (aws.amazon.com/about-aws/whats-new/recent/feed/);
+    /new/ and /blogs/aws/ render placeholders only.
+  * Foundry hosted agents on customer AKS — preview "targeted for early December" (aka.ms/byoaks-foundry-registration).
+  * Foundry toolbox tool policy — no learn doc yet; report when documented (enforcement point).
+  * Bedrock Guardrails stateful guardrails — no doc page yet.
+  * Claude new projects default-on for Team 2026-12-09.
+  * Claude apps release notes (support.claude.com/en/articles/12138966) now read — keep fetching; it carried 4 of today's findings.
+
+GAPS CARRIED:
+  * Codex changelog 10-17..11-05 unread.
+  * Claude Code CHANGELOG never fetched.
+  * sources.json still lacks Kiro, AWS What's New RSS, Claude apps release notes.
+HOUSEKEEPING: cache/.staging/ still present (rm blocked twice).
