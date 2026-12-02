@@ -1,0 +1,34 @@
+# Feed deltas captured 2026-12-02 (merge into per-feed cache files)
+
+## aws_whats_new_rss: newest 2026-12-01 17:00 GMT ("AgentCore harness now supports Amazon Ergo"); 34 items dated 12-01.
+REPORTED 12-02: Claude Managed Agents on Bedrock; IAM agent and workload identity; Agent Registry fleet view (quarantine,
+  EKS/DevOpsAgent/Quick auto-detect, account registries, record visibility); AgentCore Policy 3P guardrails; Strands Box; Greenlight.
+NOT REPORTED: Continuum for agents (no docs), credsd, Bedrock Gateway (no docs), AWS Context GA, Continuum pen testing, PSP for
+  OpenAI, Ergo-1.0, Daybreak GPT-6, AgentCore Rust SDK, fleet cost, CloudWatch Omni, Billing AI cost, Assurance, Continuum supply chain/threats.
+
+## amazon-bedrock-agentcore_changelog: December 2026 section, 11 entries (top: "AgentCore SDK: Rust support"). API ops unchanged at 75.
+## amazon-bedrock_changelog: newest 2026-12-01 (PSP, data retention, Ergo-1.0 card).
+## amazon-q: unchanged (Q Dev 11-05, Q Business 07-31).
+## kiro_changelog: Dec 1 Ergo preview, Kiro reviewer (preview).
+
+## anthropic_api_releasenotes: newest 2026-12-01 Managed Agents on Bedrock — REPORTED.
+## claude_apps_releasenotes: newest 2026-12-01 Apple Watch, recap time estimate (below bar).
+## anthropic_news: newest 11-20.
+## claude_code_changelog (FIRST FETCH): newest v2.1.334 (12-01). Read v2.1.323..334.
+REPORTED 12-02: mods (since v2.1.286, 09-30), Skills over MCP (v2.1.332), Enterprise Admin Console sign-in (v2.1.330), apps gateway (v2.1.195).
+NOT REPORTED: Code Mode (v2.1.323), mcp_tool onFailure block, add-json stdin, OTEL_RESOURCE_INCLUDE_HOST, web Git providers setting.
+CHASE NEXT: "PR Steward" (cloud-sessions page), "self-hosted runner".
+
+## openai_api_changelog: newest 11-24. SDK python v3.62.2 / node v7.68.0 (health alert rules; below bar).
+## openai_codex_changelog (learn.chatgpt.com/docs/changelog): newest 2026-12-02 Codex CLI 0.173.0 — REPORTED (config server, hooks).
+  Oct 17..Nov 05 now covered via GitHub tags 0.164-0.166: memory v2 import REPORTED; account grants, credential masking, gcp provider not reported.
+## chatgpt_enterprise_notes: newest 11-19.
+REPORTED 12-02 (missed earlier): Secure MCP Tunnel + Harpoon; ChatGPT Sites MCP plugins + private tunnels.
+
+## microsoft: no source changed. REPORTED (missed earlier): Foundry hosted-agent session compute exec/ports (11-24); Agent 365 activity sync to Azure Monitor (11-17).
+  Not reported: Foundry durable state store, A2A v1.0 GA. BYO-AKS and toolbox tool policy still undocumented.
+
+## google_gemini_enterprise_changelog: newest 2026-11-20 (entries 11-16..11-20 appeared since 12-01). REPORTED: M365 single data store (11-19).
+## servicenow: AI Control Tower page renamed "Super Intelligence Control Tower"; Brazil Patch 2 MCP client access policies + Arc policies — REPORTED.
+## salesforce_news: 12-01 Missionforce Foundry (below bar).
+## cursor 11-06; dia 1.59.0 (11-30); devin desktop v3.16.11 (12-02); perplexity Agent API Code Mode (December) — none reported.

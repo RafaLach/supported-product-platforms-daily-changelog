@@ -1,0 +1,16 @@
+Scan 2026-12-02 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-01. 18 findings, 7 platform groups. 6 of them are older features never reported
+(Claude Code mods, Claude apps gateway, Secure MCP Tunnel, Codex memory v2, Foundry session compute, Agent 365 activity sync).
+
+FEED STATE: see cache/feeds_delta_2026-12-02.txt.
+
+WATCH NEXT:
+  * re:Invent continues (keynotes through 12-04) — re-read AWS What's New RSS.
+  * Docs pending: AWS Continuum for agents, Bedrock Gateway, AWS Context; IAM workload-identity API op names.
+  * Foundry BYO-AKS hosted agents ("early December"); toolbox tool policy.
+  * Claude new projects default-on for Team 2026-12-09.
+  * Claude Code CHANGELOG is now a source; chase "PR Steward".
+  * Codex desktop app releases Oct 17..Nov 05 unread.
+
+GAPS CARRIED:
+  * sources.json still lacks Kiro, AWS What's New RSS, Claude apps release notes, Claude Code CHANGELOG, OpenAI API changelog.
