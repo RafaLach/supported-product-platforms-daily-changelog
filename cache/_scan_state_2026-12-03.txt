@@ -1,0 +1,16 @@
+Scan 2026-12-03 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-02. 3 findings, 3 platform groups (Claude Code PR Steward, AWS Ops Agent, Salesforce ChatGPTforce).
+
+FEED STATE: see cache/feeds_delta_2026-12-03.txt.
+
+WATCH NEXT:
+  * re:Invent keynotes through 12-04 — re-read AWS What's New RSS (no 12-03 items yet at 08:03 GMT).
+  * Docs pending: AWS Continuum for agents, Bedrock Gateway, AWS Context; AI Factories Bedrock API/logging; IAM workload-identity op names.
+  * Foundry BYO-AKS hosted agents ("early December"); toolbox tool policy.
+  * Claude new projects default-on for Team 2026-12-09.
+  * PR Steward: first changelog version and launch date unknown; audit/Compliance API coverage not stated.
+  * Salesforce MCP server name/docs (ChatGPTforce); AI Control Plane GA ("early FY28").
+  * Codex desktop app releases Oct 17..Nov 05 unread.
+
+GAPS CARRIED:
+  * sources.json still lacks Kiro, AWS What's New RSS, Claude apps release notes, Claude Code CHANGELOG, OpenAI API changelog.

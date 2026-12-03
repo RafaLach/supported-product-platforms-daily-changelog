@@ -1,0 +1,29 @@
+# Feed deltas captured 2026-12-03 (merge into per-feed cache files)
+
+## aws_whats_new_rss: lastBuildDate 2026-12-03 08:03 GMT; newest item 2026-12-02 16:00 GMT ("AWS Ops Agent code change risk analysis GA"); 13 items dated 12-02, none 12-03.
+REPORTED 12-03: AWS Ops Agent (renamed from DevOps Agent 12-02) constellations + directed mitigation plans.
+NOT REPORTED: Ops Agent code change risk analysis GA, Ops Agent networking (preview), FinOps org-wide (preview), domain expertise,
+  Well-Architected integration; AI Factories with Anthropic/OpenAI models on-prem (no API/logging detail); Aurora branching (AWS MCP Server),
+  Aurora cluster groups, data groups, S3 Tables; SES Global Shared Delivery.
+## amazon-bedrock-agentcore_changelog: unchanged (December section, 11 entries, top "AgentCore SDK: Rust support"). API ops 75.
+## amazon-bedrock_changelog: newest 2026-12-01 (unchanged; 4th 12-01 row "Updated topic: Trusted access programs" adds OpenAI PSP).
+## amazon-q: unchanged (Q Dev 11-05, Q Business 07-31).
+## kiro_changelog: 12-02 IDE/Extensions 1.6.32 Workspace Trust fixes + MCP install link hardening (fix, not reported).
+
+## anthropic_api_releasenotes: newest 2026-12-01 (unchanged).
+## claude_apps_releasenotes: newest 2026-12-01 (unchanged).
+## anthropic_news: 12-02 joint post-quantum statement (not reported); a 12-03 date label with no title.
+## claude_code_changelog: newest v2.1.335 (undated). REPORTED 12-03: PR Steward (docs page; first changelog version not found).
+  Context only: cloud sessions load repo plugins+mods from .claude/skills; `claude mcp add --web`; Interrupt hook; /access;
+  Enterprise Admin Console "Allow local MCP servers" off now stops local servers; computer-use approvals expire 2h/24h.
+
+## openai_api_changelog: newest 2026-12-03 Health alerts GA (ops metrics; below bar). SDK python v3.63.0 / node v7.69.0 (project API key monthly spend limits; below bar).
+## openai_codex_changelog: newest 2026-12-02 Codex CLI 0.173.0 (unchanged).
+## chatgpt_enterprise_notes: newest 11-19 (unchanged). openai.com/news: 12-02 Salesforce partnership, dots expansion, PQC statement.
+
+## microsoft: no source changed. Azure OpenAI whats-new updated_at 12-01 but no new section. Foundry whats-new still August 2026.
+  BYO-AKS hosted agents and toolbox tool policy: still no Learn page.
+## google_gemini_enterprise_changelog: newest 2026-12-01 Datadog data store GA (context only).
+## vertex: newest 11-30 (unchanged). servicenow: Brazil Patch 2 (unchanged).
+## salesforce_news: 12-02 ChatGPTforce — REPORTED. FY27 Q3 highlights (AI Control Plane, not GA; Slack Code API "now generally available") — context.
+## cursor 11-06 (banner "Cursor is now Grok Build", unverified); dia 1.59.0; devin desktop v3.16.11; perplexity: xhigh/ultra default to Code Mode — none reported.

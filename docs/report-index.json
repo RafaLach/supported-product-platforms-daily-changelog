@@ -1,5 +1,65 @@
 [
   {
+    "date": "2026-12-03",
+    "scan_time": "2026-12-03 10:27",
+    "file": "report-2026-12-03.md",
+    "platforms": [
+      {
+        "name": "Claude Enterprise (Anthropic)",
+        "status": "changed",
+        "details": [
+          "**Claude Code PR Steward, public beta on Team and Enterprise (launch date not stated; docs live 2026-12-03).** An agent that pushes commits to a team's open GitHub pull requests as the Claude GitHub App. Source: https://code.claude.com/docs/en/pr-steward",
+          "Context, not reported separately: Claude Code v2.1.335 lets cloud sessions load plugins and mods from a repository's `.claude/skills` (mods are unsandboxed code; the docs do not say whether `allowManagedModsOnly` applies in cloud sessions). `claude mcp add --web` adds a remote MCP server as a claude.ai connector from the terminal; on Team and Enterprise it only accepts org connectors or directory listings. With \"Allow local MCP servers\" off in the Enterprise Admin Console, Claude Code now stops local MCP servers unless allowlisted. New `Interrupt` hook event. Computer use approvals now expire after 2 hours idle and always after 24 hours."
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "AWS cross-service (re:Invent day 3)",
+        "status": "changed",
+        "details": [
+          "**AWS Ops Agent (renamed from AWS DevOps Agent on 2026-12-02) adds constellations and directed mitigation plans.** Source: https://docs.aws.amazon.com/devopsagent/latest/userguide/configuring-integrations-and-knowledge-agent-space-constellations-index.html",
+          "Context, not reported separately: AWS AI Factories now serve Claude and OpenAI models through Amazon Bedrock in customers' own data centers (API, guardrail and CloudTrail behavior not stated). Ops Agent code change risk analysis GA, Ops Agent for networking (preview), Ops Agent for FinOps across an Organization (preview), Aurora PostgreSQL branching managed through the AWS MCP Server (preview)."
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "Salesforce",
+        "status": "changed",
+        "details": [
+          "**ChatGPTforce: Salesforce in ChatGPT runs on a new Salesforce MCP server, and OpenAI dots act on Salesforce data around the clock (2026-12-02, \"Available now\").** Source: https://www.salesforce.com/news/press-releases/2026/12/02/chatgptforce-announcement/",
+          "Context, not reported separately: Salesforce says the Slack Code API \"is now generally available, allowing any company to plug its own custom agents into Slack Code\" (the Slack product page still says \"Soon these APIs open to the broader developer community\"). The AI Control Plane, a Salesforce agent discovery and governance layer that covers third-party AI, has no GA date (\"planned to begin rolling out in early fiscal FY28\")."
+        ],
+        "tier": "primary"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "HIGH",
+        "title": "Claude Code PR Steward pushes commits to pull requests unattended as the Claude GitHub App",
+        "description": "\"PR Steward is an agent that works on your team's open GitHub pull requests. It pushes commits to address review feedback, and attempts to fix failing checks and resolve merge conflicts.\" Public beta on Team and Enterprise; an Owner turns it on under **Organization settings > Claude Ship** and can enable it in \"up to 256 repositories.\" Per-repo modes: Manual (`@claude steward`), On, On (including drafts), Off. In On mode \"it starts when you open a pull request, reopen one, or mark a draft as ready for review.\"",
+        "source": "",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "HIGH",
+        "title": "AWS Ops Agent links Agent Spaces across AWS Organizations and makes approved changes to AWS resources with an elevated role",
+        "description": "AWS DevOps Agent was renamed AWS Ops Agent on 2026-12-02 (\"The API, CLI, SDKs, IAM actions, and managed policy names\" are unchanged, still `aidevops:*`). The agent itself has never appeared in this report; it was only named as an Agent Registry auto-detect source (`AWS::DevOpsAgent::AgentSpace`) on 12-02.",
+        "source": "",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "ChatGPTforce connects ChatGPT to Salesforce through a new Salesforce MCP server, and OpenAI dots work on Salesforce data unattended",
+        "description": "\"The plugin uses Salesforce's new MCP server to connect to ChatGPT and includes skills for sales, marketing, and revenue operations.\" The enhanced Salesforce in ChatGPT plugin is \"Available now\" and writes: \"update opportunities just by talking to ChatGPT,\" \"build or revise quotes, route them for approval.\" OpenAI's dots \"carry that work past the conversation\" and \"can work 24/7 with live context from Salesforce.\" Access runs \"with existing Salesforce permissions and approvals built in\"; the auth model, the server's name and its action list are not stated. \"MuleSoft MCP Bridge for ChatGPT. Available now. Businesses are able to turn their existing APIs into governed MCP connections that can connect with ChatGPT.\"",
+        "source": "",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      }
+    ]
+  },
+  {
     "date": "2026-12-02",
     "scan_time": "2026-12-02 10:38",
     "file": "report-2026-12-02.md",
