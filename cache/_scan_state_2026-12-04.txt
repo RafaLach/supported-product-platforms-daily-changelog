@@ -1,0 +1,16 @@
+Scan 2026-12-04 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-03. 5 findings, 3 platform groups (Copilot Studio apps / task agents / maker-credential sharing control, Anthropic Terraform provider, Salesforce Agent Identity + Agent Memory).
+
+FEED STATE: see cache/feeds_delta_2026-12-04.txt.
+
+WATCH NEXT:
+  * re:Invent keynotes end 12-04 — re-read AWS What's New RSS (no 12-03/12-04 items at 06:03 GMT).
+  * Docs pending: AWS Continuum for agents, Bedrock Gateway, AWS Context; AI Factories Bedrock API/logging.
+  * Salesforce Agent Identity GA 12-08: look for help/developer docs (identity record type, third-party auth, Agent Memory MCP server name).
+  * Copilot Studio apps: read apps-experience/data-and-connections (storage of data model).
+  * Foundry BYO-AKS hosted agents ("early December"); toolbox tool policy.
+  * Claude new projects default-on for Team 2026-12-09.
+  * Terraform registry full resource list (registry.terraform.io/providers/anthropics/anthropic) — what is anthropic_beta_deployment?
+
+GAPS CARRIED:
+  * sources.json still lacks Kiro, AWS What's New RSS, Claude apps release notes (now claude.com/changelog), Claude Code CHANGELOG, OpenAI API changelog.

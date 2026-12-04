@@ -1,5 +1,82 @@
 [
   {
+    "date": "2026-12-04",
+    "scan_time": "2026-12-04 08:22",
+    "file": "report-2026-12-04.md",
+    "platforms": [
+      {
+        "name": "Microsoft Copilot Studio",
+        "status": "changed",
+        "details": [
+          "**Apps: build an app by describing it in natural language (GA per what's new; doc 2026-11-17).** Source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/apps-experience/apps-overview",
+          "**Task agents: Copilot-harness agents delegate work to helpers that share the parent's tools and files (early release environments; doc 2026-11-11).** Source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/task-agents-overview",
+          "**Sharing control for agents with embedded maker credentials (doc 2026-11-03).** Source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/configure-sharing-agents-embedded-maker-credentials",
+          "Context, not reported separately: success criteria for inline workflow agents (preview), an AI grader of run records."
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "Claude Enterprise (Anthropic)",
+        "status": "changed",
+        "details": [
+          "**Terraform provider, beta (2026-12-03).** Manages workspaces, service accounts, federation, compliance settings and Managed Agents resources as code. Source: https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform",
+          "Context, not reported separately: Claude Code v2.1.336 lets the Enterprise Admin Console push hooks and a status line (both are shell commands that run on the developer's machine), adds a base URL for Bedrock, Mantle, Google Cloud Agent Platform and Foundry connections, adds identity-provider sign-in for a Bedrock proxy, and adds the `allowedAdminConsoleOrgUUIDs` managed setting. The console itself was reported on 2026-12-02. Claude apps (2026-12-02): owners can restrict or block mobile app access; Microsoft Purview sensitivity-label blocking is GA (\"on a best-effort basis\"); Claude Science (reported 2026-07-03) moves inside Claude."
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "Salesforce",
+        "status": "changed",
+        "details": [
+          "**Agent Identity and Scoped Access with Headless Toolkit (GA 2026-12-08), and Agent Memory for Claude, ChatGPT, Copilot and Gemini over APIs, SDKs and MCP (GA now).** Announced 2026-12-03. Source: https://www.salesforce.com/news/stories/agent-identity-business-context/"
+        ],
+        "tier": "primary"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "HIGH",
+        "title": "Copilot Studio apps: makers build and share apps by prompt, in their personal environment by default",
+        "description": "\"Describe your business need in plain language. The agent generates a working app that includes a data model, logic, and user interface.\" \"By default, Copilot Studio creates your app in your personal environment.\" Apps connect to \"approved data sources\" such as a SharePoint list or Dataverse table and run as the signed-in user; users \"might need to create or consent to a connection at runtime.\" Sharing goes to \"specific people, a Microsoft 365 or security group, or an environment-permitted link.\" Microsoft says Copilot Studio \"provides app inventory and policy information to administrators.\" The docs do not say where the app's data model is stored and do not mention Purview or Dataverse audit.",
+        "source": "",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Copilot Studio task agents: unnamed helper agents run with the parent agent's tools and write to its shared files",
+        "description": "\"A task agent is a helper that your agent uses to complete a focused assignment.\" \"Task agents have access to the parent agent's tools and shared workspace, subject to the same permissions.\" \"Changes a task agent makes to a shared file are visible to the parent and other task agents.\" A task agent can use a different model than its parent. \"You don't need to create and publish a separate connected agent for each assignment,\" so no separate agent record is described. The only trace is \"a **Task** node for the delegated assignment\" in the activity trace. Requires the Microsoft Copilot harness; early release environments only.",
+        "source": "",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Copilot Studio environment setting for sharing agents that use embedded maker credentials",
+        "description": "An agent can use \"a connection that authenticates with the credentials of the person who created or configured the agent,\" so \"another user might cause an action to run with the maker's access instead of their own.\" The new environment setting in the Power Platform admin center has two modes: \"All sharing allowed\" (warns makers) and \"Safe sharing enforced\" (blocks new share and publish paths). It \"doesn't retroactively unshare or disable existing agents\" and \"doesn't block an agent while the agent is running.\" The default mode is not stated. Dependencies count: an agent that calls a flow or another agent with a nonshareable connection is also unsafe.",
+        "source": "",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Anthropic Terraform provider puts Claude org and Managed Agents configuration in Terraform state, including system prompts and memory content in plain text",
+        "description": "Beta, registry source `anthropics/anthropic`. Resource types include `anthropic_service_account`, `anthropic_federation_issuer`, `anthropic_federation_rule`, `anthropic_external_key`, `anthropic_compliance_settings`, `anthropic_beta_agent`, `anthropic_beta_environment`, `anthropic_beta_vault`, `anthropic_beta_vault_credential`, `anthropic_beta_memory_store`, `anthropic_beta_memory`, `anthropic_beta_deployment`, and on Bedrock `anthropic_beta_bedrock_agent` and memory stores. \"Terraform stores everything you configure in plain text in its state,\" including \"agent system prompts, custom tool schemas, memory content, and skill files written as `content`.\" Vault credential secrets are write-only (`token_wo`, `secret_value_wo`) and stay out of state. Pipelines authenticate through Workload Identity Federation. Deletion protection defaults to `true`.",
+        "source": "",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "HIGH",
+        "title": "Salesforce Agent Identity gives agents their own identity with scoped access, and Agent Memory serves Claude, ChatGPT, Copilot and Gemini over MCP",
+        "description": "\"Agent Identity gives AI agents their own distinct identity, with Scoped Access to define what each agent can access and do on behalf of an employee.\" \"Agents working on behalf of employees never exceed the permissions of the people they represent.\" Agent Identity and Scoped Access, with Headless Toolkit for third-party agents acting for one employee, is GA December 8; Headless Toolkit for agents acting for the organization is \"expected in early 2027.\" Agent Memory, built on Data 360 with a knowledge graph, \"supports AI assistants including Claude, ChatGPT, Copilot, and Gemini, through APIs, SDKs, and MCP\" and is GA now, with Intelligent Context, Salesforce Catalog and Context Assembly. Not stated: whether an agent identity is a user record, connected app or license, how third-party agents authenticate, and the MCP server name. No developer doc was found.",
+        "source": "",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      }
+    ]
+  },
+  {
     "date": "2026-12-03",
     "scan_time": "2026-12-03 10:27",
     "file": "report-2026-12-03.md",

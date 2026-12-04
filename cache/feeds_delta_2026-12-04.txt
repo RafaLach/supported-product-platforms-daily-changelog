@@ -1,0 +1,23 @@
+# Feed deltas captured 2026-12-04 (merge into per-feed cache files)
+
+## aws_whats_new_rss: lastBuildDate 2026-12-04 06:03 GMT; newest item 2026-12-02 20:00 GMT (Cloud WAN Policy Dry Run). No 12-03/12-04 items.
+## amazon-bedrock-agentcore_changelog: unchanged (December 11 entries, top "AgentCore SDK: Rust support"). API ops 75.
+## amazon-bedrock_changelog: newest 2026-12-01 (unchanged). amazon-q: unchanged (Q Dev 11-05, Q Business 07-31). kiro: newest 12-02.
+
+## anthropic_api_releasenotes: newest 2026-12-03 Terraform provider beta — REPORTED 12-04.
+## claude_apps_releasenotes: support.claude.com now 302 -> https://claude.com/changelog. Newest 2026-12-02 (mobile access control, Purview label blocking GA, Claude Science into Claude) — context only.
+## anthropic_news: 12-04 date label, no post.
+## claude_code_changelog: newest v2.1.336 — context only (Admin Console pushes hooks + status line; base URLs; Bedrock proxy IdP sign-in; allowedAdminConsoleOrgUUIDs).
+
+## openai_api_changelog: newest 12-03 Health alerts (unchanged). SDKs v3.63.0 / v7.69.0 (unchanged).
+## openai_codex_changelog (learn.chatgpt.com/docs/changelog): newest 2026-12-04 Codex CLI 0.174.0 (codex --cloud, Agent Command Center, Vertex/gateway sign-in) — context only.
+## chatgpt_enterprise_notes: 12-03 periodic sign-in setting — below bar. openai.com/news: 12-03 alignment post.
+
+## microsoft_copilotstudio_changelog: page updated 2026-12-03; November 2026 section (6 items). REPORTED 12-04: apps, task agents, embedded maker credential sharing control.
+  Not reported: memory GA (07-03), Teams Phone Agent GA (08-07), success criteria preview.
+## copilot studio released versions: 2026.6.3 (stale since 07-01). Azure OpenAI: May 2026. Foundry whats-new: 404. Agent 365 whats-new: 404.
+## M365 admin: August 2026. M365 extensibility: November 2026 (unchanged). Power Apps/Automate/Pages: no dated items.
+
+## vertex: newest 11-30. gemini_enterprise: newest 12-01. servicenow: patch list 404, family page updated 11-13.
+## salesforce_news: 12-03 Agent Identity + Agent Memory — REPORTED 12-04. 12-03 Cyber Week results (not reported).
+## cursor 11-06; devin desktop v3.16.16 (12-03); dia 1.60.0 (12-03, Asana/ClickUp/GitLab search); perplexity: high->Code Mode, Gemini 4 Carbon on Orchestrator API — none reported.
