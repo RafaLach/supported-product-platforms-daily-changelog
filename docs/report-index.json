@@ -1,5 +1,48 @@
 [
   {
+    "date": "2026-12-05",
+    "scan_time": "2026-12-05 10:17",
+    "file": "report-2026-12-05.md",
+    "platforms": [
+      {
+        "name": "Claude Enterprise (Anthropic)",
+        "status": "changed",
+        "details": [
+          "**Inference hooks file checks, beta (2026-12-04).** The AI security server can now allow or deny files that members upload on claude.ai before they are stored. Inference hooks themselves were reported on 2026-08-07. Source: https://platform.claude.com/docs/en/manage-claude/inference-hooks-file-checks",
+          "Context, not reported separately: Claude Code v2.1.337 adds `built_in` to the MCP server details that hooks receive (\"Claude Desktop sets it on its own servers, some of which run commands or control the computer\"), adds `/plugin install <git address>`, refuses options for plugins the organization blocks, and makes self-hosted runners tell Anthropic when managed settings ask for another model provider or ban auto mode."
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "ChatGPT Enterprise (OpenAI)",
+        "status": "error",
+        "details": [
+          "**Agents API memory stores and history stores (openai-python v3.64.0 / openai-node v7.70.0, 2026-12-05).** Source: https://developers.openai.com/api/docs/guides/agents-api/sessions/memory-and-history",
+          "Context, not reported separately: the same SDK releases add organization profile read/update (`GET`/`POST /organization`), project API key status filters, and a custom HTTPS endpoint provider for organization external storage (`/organization/external_storage`, with a signing secret and `storage_routing.routing_key` on Responses). The external storage guide returns 404, so what data goes to the custom endpoint is unverified. ChatGPT Enterprise (12-04): Composer predictions out of beta."
+        ],
+        "tier": "primary"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "MEDIUM",
+        "title": "Claude inference hooks now send uploaded files to the customer's AI security server for an allow/deny verdict",
+        "description": "Beta for Claude Enterprise, off by default; only Owner and Primary owner can turn on \"Check files\" (Organization settings > Data and privacy > Inference hooks). HIPAA-ready plans can't use it. The file frame holds \"the file's metadata and sensitivity labels,\" plus \"the member's ID and, when available, email address, the app they used, and the conversation ID.\" Fields include `file_name`, `media_type`, `size_bytes`, Microsoft Purview `sensitivity_labels` (read from Word, Excel, PowerPoint and PDF), and `content`. The whole file is sent as base64 only if \"Send file content\" is on; the default is off. Files up to 30 MB (configurable lower); file verdict timeout up to 10,000 ms. Failure handling is shared with prompt checks and defaults to \"Allow the request\" (fail open). Denials and fail-open passes log `inference_hooks_request_denied` in the Compliance API with no file data; a file refused for size or with no verdict adds no record.",
+        "source": "",
+        "module": "AIDR",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "OpenAI Agents API memory stores and history stores persist agent notes and past conversations across sessions",
+        "description": "New beta resources `POST/GET /agents/memory_stores` (with `notes`: create, retrieve, update, list, delete) and `/agents/history_stores` (create, retrieve, update, list, delete, plus `sessions` list). Agents attach them as tools: `{ \"type\": \"memory\", \"store_id\": ... }` and `{ \"type\": \"history\", \"store_id\": ... }`; omitting `store_id` creates a new store at session start. A memory store holds \"editable text notes, each with a path and a revision\" that \"both the agent and your application can edit\"; a history store holds \"conversations from the sessions attached to the store.\" No per-user access control or retention period is documented; memory stores have no delete method in the SDK. The Agents API \"does not support Zero Data Retention (ZDR)\" and is US data residency only.",
+        "source": "",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      }
+    ]
+  },
+  {
     "date": "2026-12-04",
     "scan_time": "2026-12-04 08:22",
     "file": "report-2026-12-04.md",

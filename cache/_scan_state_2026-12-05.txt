@@ -1,0 +1,16 @@
+Scan 2026-12-05 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-04. 2 findings, 2 platform groups (Claude inference hooks file checks, OpenAI Agents API memory and history stores).
+
+FEED STATE: see cache/feeds_delta_2026-12-05.txt.
+
+WATCH NEXT:
+  * OpenAI external storage: custom HTTPS endpoint provider shipped in SDKs 12-05 with no guide (developers.openai.com/api/docs/guides/external-storage 404). What data goes to the customer endpoint? Look for an API changelog entry.
+  * OpenAI API changelog: memory/history stores not yet listed there (SDK-first).
+  * Docs pending: AWS Continuum for agents, Bedrock Gateway, AWS Context; AI Factories Bedrock API/logging.
+  * Salesforce Agent Identity GA 12-08: look for help/developer docs.
+  * Claude new projects default-on for Team 2026-12-09. Gemini Enterprise Gusto entry is future-dated 12-09.
+  * Foundry BYO-AKS hosted agents ("early December"). Foundry canonical what's new is now /azure/foundry/whats-new-foundry (not yet fetched).
+  * Cursor changelog banner "Cursor is now Grok Build" — check whether docs/changelog move.
+
+GAPS CARRIED:
+  * sources.json still lacks Kiro, AWS What's New RSS, Claude apps release notes (claude.com/changelog), Claude Code CHANGELOG, OpenAI API changelog.

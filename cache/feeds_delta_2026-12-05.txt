@@ -1,0 +1,24 @@
+# Feed deltas captured 2026-12-05 (merge into per-feed cache files)
+
+## aws_whats_new_rss: newest item 2026-12-04 22:55 GMT (AWS Interconnect - last mile GA with Megaport). No AI items after 12-02 20:00.
+## amazon-bedrock-agentcore_changelog: unchanged (December 11 entries, top "AgentCore SDK: Rust support"). API ops 75.
+## amazon-bedrock_changelog: newest 2026-12-01 (unchanged). amazon-q: unchanged (Q Dev 11-05, Q Business 07-31).
+## kiro: newest 2026-12-04 1.6.42 IDE/Extensions (cloud sessions limited to Kiro HTTPS addresses; oversized MCP install links rejected) — below bar. Kiro reviewer (Preview) entries dated 12-01 — below bar (code review).
+
+## anthropic_api_releasenotes: newest 2026-12-04 Inference hooks file checks (beta, Enterprise) — REPORTED 12-05.
+## claude_apps_releasenotes (claude.com/changelog): 12-04 "Inference hooks can now check uploaded files" (same item); 12-03 Terraform (reported 12-04).
+## anthropic_news: 12-05 date label, no post. Newest post 12-02 post-quantum joint statement.
+## claude_code_changelog: newest v2.1.337 — context only (`built_in` on MCP server details sent to hooks; `/plugin install <git address>`; self-hosted runners report managed-settings model provider/mode bans to Anthropic; plugin options refused for org-blocked plugins).
+
+## openai_api_changelog: newest 12-03 Health alerts (unchanged).
+## openai_codex_changelog: newest 12-04 Codex CLI 0.174.0 (unchanged).
+## openai-python: v3.64.0, v3.65.0 (12-05). openai-node: v7.70.0, v7.71.0 (12-05). Agents API memory_stores (+notes) and history_stores (+sessions) — REPORTED 12-05. Also: admin organization profile (GET/POST /organization), external storage custom HTTPS endpoint provider (no docs; guide 404), project API key status filters, cost grouping — context only.
+## chatgpt_enterprise_notes: 12-04 Composer predictions out of beta — below bar. openai.com/news: newest 12-03 (unchanged).
+
+## microsoft_copilotstudio_changelog: re-stamped 2026-12-04, no new content (November 6 items). Released versions 2026.6.3. Azure OpenAI May 2026. Foundry whats-new 404; fallback whats-new-azure-ai-foundry = August 2026.
+## M365 admin: August 2026. M365 extensibility: November 2026 (agent registration clarification, Skills in Copilot Chat GA, credit request API) unchanged since 11-18. Power Apps/Automate/Pages: no dated items.
+
+## vertex (docs.cloud.google.com/vertex-ai/docs/release-notes): newest 12-03 Gemini CLI removed from Workbench images (deprecation, not reported); 12-01/12-02 Workbench image releases.
+## gemini_enterprise: 12-02 data stores Semrush, Syntheia, Canvas LMS, Apollo GA; Gemini 4 Carbon/Neon in AlphaEvolve. 12-04 Bitly, CourtListener, Notion data stores GA. FUTURE-DATED 12-09 Gusto data store GA. None reported (connector additions, below secondary bar).
+## salesforce_news: newest 12-03 (unchanged). servicenow: family page updated 11-13 (unchanged).
+## cursor 11-06 (banner "Cursor is now Grok Build"); devin desktop v3.16.16 (unchanged); perplexity unchanged; dia 1.60.0 (unchanged).
