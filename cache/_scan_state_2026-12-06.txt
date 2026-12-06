@@ -1,0 +1,14 @@
+Scan 2026-12-06 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-05. 0 findings.
+
+FEED STATE: see cache/feeds_delta_2026-12-06.txt.
+
+WATCH NEXT:
+  * Salesforce Agent Identity and Scoped Access GA 12-08: look for docs (newsroom story links no docs page).
+  * OpenAI /organization/service_tier_settings: fields unverified. External storage guide still 404.
+  * Foundry BYO-AKS hosted agents still not listed. Agent 365 whats-new now 404 — find its new location.
+  * Claude new projects default-on for Team 2026-12-09. Gemini Enterprise Gusto 12-09.
+  * Docs pending: AWS Continuum for agents, Bedrock Gateway, AWS Context; AI Factories Bedrock API/logging.
+
+GAPS CARRIED:
+  * sources.json still lacks Kiro, AWS What's New RSS, Claude apps release notes (claude.com/changelog), Claude Code CHANGELOG, OpenAI API changelog, Devin web release notes.

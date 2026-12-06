@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-06",
+    "scan_time": "2026-12-06 09:44",
+    "file": "report-2026-12-06.md",
+    "platforms": [],
+    "findings": []
+  },
+  {
     "date": "2026-12-05",
     "scan_time": "2026-12-05 10:17",
     "file": "report-2026-12-05.md",
