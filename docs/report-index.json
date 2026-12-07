@@ -1,5 +1,40 @@
 [
   {
+    "date": "2026-12-07",
+    "scan_time": "2026-12-07 09:50",
+    "file": "report-2026-12-07.md",
+    "platforms": [
+      {
+        "name": "Cursor (now Grok Build)",
+        "status": "changed",
+        "details": [
+          "**Multiplayer cloud agents (2026-12-07).** Cloud agents invoked with `@Build` in Slack, Microsoft Teams, Linear, GitHub and Jira now run under team-owned service accounts, and teammates can steer each other's agents. The Slack app is renamed \"Build (fka Cursor)\". Source: https://docs.grok.com/build/agents-window/cloud-agent/settings",
+          "**Grok Build 2.0 CLI replaces the Cursor CLI (2026-11-30, v2.0.5).** Missed on 12-05 and 12-06: the \"Cursor is now Grok Build\" banner was noted but its changelog was not opened. Source: https://grok.com/product/build/changelog",
+          "Context: cursor.com/docs/* now 308-redirects to docs.grok.com/build/*."
+        ],
+        "tier": "primary"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "MEDIUM",
+        "title": "Cursor multiplayer cloud agents: team service accounts, and teammates can steer agents that hold another member's secrets",
+        "description": "Across Slack, Teams, Linear, GitHub and Jira, \"agents run under team-owned service accounts,\" but each turn uses \"the steering individual's auth,\" \"the sender's own MCP connections,\" and opens PRs, credits commits and bills usage under that person. Multiplayer agents \"no longer load personal secrets, personal files, or personal skills.\" A new admin setting, **Team Followups**, decides who can send follow-ups to an agent: Disabled (creator only), On Service Account Agents (default for Enterprise), or On All Team Member Agents (default for all other teams). The docs warn that with \"On All Team Member Agents\" a personal agent runs on a machine holding its creator's secrets, so \"another user can instruct the agent to read those environment variables.\" Agents fall back to a personal account on personal self-hosted machines, personal environments, teams that restrict cloud agents to individuals, or repos whose GitHub App isn't linked to the team. Who creates the multiplayer service account and its repo scope are not documented.",
+        "source": "",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Grok Build 2.0 CLI replaces the Cursor CLI: new binary, `.grok` config paths, JavaScript workflows and agent-to-agent messaging",
+        "description": "Grok Build 2.0 \"unifies the Grok Build terminal interface with Cursor's upgraded agent harness... into one CLI.\" The command is `grok` (`grok whoami`, `grok team list`); the installer also \"creates a `cursor-agent` command when that name is free.\" `cursor-agent update --channel grok` migrates settings, MCP servers, skills, hooks and sessions. Workflows are JavaScript modules in `.grok/workflows/<name>.js` (repo) or `~/.grok/workflows/<name>.js` (user) that \"orchestrate parallel subagents\"; legacy `.rhai` workflows are converted. Agents in a session \"can message each other directly,\" and subagents nest \"up to five levels deep.\" `/remote` lets a user start, steer and approve tool calls on a local terminal session from Grok Build for iOS or another computer. `/model` offers Anthropic, Google and OpenAI models depending on plan.",
+        "source": "",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      }
+    ]
+  },
+  {
     "date": "2026-12-06",
     "scan_time": "2026-12-06 09:44",
     "file": "report-2026-12-06.md",

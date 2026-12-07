@@ -1,0 +1,15 @@
+Scan 2026-12-07 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-06. 2 findings, 1 platform group (Cursor multiplayer cloud agents; Grok Build 2.0 CLI).
+
+FEED STATE: see cache/feeds_delta_2026-12-07.txt.
+
+WATCH NEXT:
+  * Salesforce Agent Identity and Scoped Access GA 12-08: look for docs (only marketing link salesforce.com/headless so far).
+  * Claude new projects default-on for Team 2026-12-09. Gemini Enterprise Gusto 12-09.
+  * Grok Build changelog (grok.com/product/build/changelog) — not yet in sources.json; check alongside cursor.com/changelog. docs.grok.com/build/whats-new not yet read.
+  * ServiceNow: "Starting with the December 2026 release, many AI assets ... OFF by default" — watch for the December release.
+  * Foundry BYO-AKS hosted agents still not listed. OpenAI external storage guide 404; service_tier_settings fields unverified.
+  * Docs pending: AWS Continuum for agents, Bedrock Gateway, AWS Context; AI Factories Bedrock API/logging.
+
+GAPS CARRIED:
+  * sources.json still lacks Kiro, AWS What's New RSS, Claude apps release notes (claude.com/changelog), Claude Code CHANGELOG, OpenAI API changelog, Devin web release notes, Grok Build changelog. docs.cursor.com now redirects to docs.grok.com/build.

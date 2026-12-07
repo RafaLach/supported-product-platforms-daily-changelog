@@ -1,7 +1,14 @@
-SOURCE: https://cursor.com/changelog
-FETCHED: 2026-11-30
+SOURCE: https://cursor.com/changelog (banner: "Cursor is now Grok Build"; docs redirect to docs.grok.com/build/*)
+FETCHED: 2026-12-07
+2026-12-07  Multiplayer Agents Everywhere you Work (team service accounts, Team Followups) — REPORTED 12-07
 2026-11-06  Voice Chat with Agents (Grok Voice)
 2026-11-05  Build Live Apps — REPORTED 11-30
 2026-10-20  Agent SDK GA — REPORTED 11-30 (docs pages 404)
 2026-10-16  Cloud Agent Canvases + Environments API (beta)
 2026-10-13  Origin App Marketplace — REPORTED 10-20
+
+SOURCE: https://grok.com/product/build/changelog (Grok Build CLI; not in sources.json)
+2026-12-03  v2.0.9 grok about; installer creates cursor-agent alias
+2026-12-02  v2.0.7 headless MCP listing
+2026-12-01  v2.0.6 session pickers
+2026-11-30  v2.0.5 Grok Build 2.0 (unified CLI, .grok/workflows/*.js, agent messaging, /remote) — REPORTED 12-07
