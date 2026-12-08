@@ -1,0 +1,22 @@
+Scan 2026-12-08 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-07. 2 findings, 2 platforms (Bedrock Web Search; Claude Tag read-only GitHub).
+
+FEED STATE: see cache/feeds_delta_2026-12-08.txt.
+
+CACHE NOTE: editing existing cache files was permission-blocked again. Merge into amazon-bedrock-agentcore_changelog.txt:
+  DECEMBER 2026 (11 headings, all reported 12-02 except Rust SDK): Rust SDK; Policy third-party guardrail providers + streamed
+  responses; Policy agent/workload identity; Registry quarantine; Registry more auto-detect resource types; Registry
+  account-scoped auto-detection; Registry IAM for Agents integration; Registry entitlement-based discovery; Runtime Strands Box;
+  Runtime/Gateway/Identity agent and workload identity; Registry fleet cost and usage.
+
+WATCH NEXT:
+  * Salesforce Agent Identity and Scoped Access: GA date is 12-08 (reported 12-04). Look for a help/docs page; do not re-report the announcement.
+  * Claude new projects default-on for Team 2026-12-09. Gemini Enterprise Gusto 12-09.
+  * Claude Code auto mode: built-in safety check "is ending", server-side check replaces it (v2.1.339). Find the doc/announcement.
+  * ServiceNow December release (AI assets OFF by default). Foundry BYO-AKS hosted agents still not listed.
+  * Bedrock Web Search launched on bedrock-mantle on an unknown earlier date; find it in What's New archive to date the miss.
+
+GAPS CARRIED:
+  * sources.json still lacks Kiro, AWS What's New RSS, claude.com/changelog, Claude Code CHANGELOG, OpenAI API changelog, Devin web
+    release notes, Grok Build changelog. New redirects: support.claude.com/en/articles/12138966 -> claude.com/changelog;
+    platform.claude.com/docs/en/release-notes/api -> /release-notes/overview; Azure OpenAI whats-new -> /azure/foundry-classic/openai/whats-new.

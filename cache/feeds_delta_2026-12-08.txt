@@ -1,0 +1,18 @@
+# Feed deltas captured 2026-12-08 (raw fetches in logs/raw-1208/, gitignored)
+
+## aws_whats_new_rss: newest 2026-12-07 22:21. New AI items 12-07:
+  - Web Search on Amazon Bedrock on bedrock-runtime for OpenAI GPT models — REPORTED 12-08 (Bedrock Web Search never reported before, incl. its earlier bedrock-mantle launch)
+  - Introducing the new Amazon Bedrock console (redesigned for bedrock-runtime) — UI only, not reported
+  - AWS Quick usage datasets (chat activity, agent hours, feedback, index usage; Kiro per-user activity add-on) — not reported
+  - Claude Sonnet 5.5 Japan CRIS — not reported
+## agentcore release-notes.html: December section unchanged (11 headings, literal list now in amazon-bedrock-agentcore_changelog.txt). API ops: no new operation names vs aws_agentcore_api.txt.
+## bedrock doc history: new 12-07 Sonnet 5.5 Japan CRIS (not reported). amazon-q unchanged (Q Dev 11-05, Q Biz 07-31). kiro: newest 12-04 (Crew 0.14.2, IDE 1.6.42), unchanged.
+## anthropic: /release-notes/api now redirects to /release-notes/overview; newest 12-04. claude.com/changelog NEW 12-07 "Claude Tag now supports read-only GitHub access" — REPORTED 12-08.
+  support.claude.com release notes (12138966) now redirects to claude.com/changelog.
+  anthropic.com/news newest post 12-05 ("December 8" is a bare date label).
+  claude code v2.1.339: auto mode's built-in safety check "is ending", replaced by a server-side check for some sessions; no doc found — context only.
+## openai: api changelog NEW 12-06 Java SDK 5.0 (version bump, not reported). codex newest 12-04 CLI 0.174.0. openai-python v3.66.0, openai-node v7.71.0. openai.com/news newest 12-05.
+## microsoft: Copilot Studio ms.date 12-03 (unchanged). Released versions unchanged. Foundry whats-new unchanged ("New articles"/"Updated articles"; still no BYO-AKS). Azure OpenAI now at /azure/foundry-classic/openai/whats-new, May 2026. M365 admin August 2026. M365 extensibility November 2026. Agent 365 blog newest 11-17. Power Apps/Automate/Pages: no December items.
+## google: vertex 12-07 = GCP-2026-092 path traversal bulletin (Colab Enterprise), not reported. gemini_enterprise 12-07 Developer tools metrics dashboard GA (observability dashboard), not reported.
+## salesforce: newsroom newest 12-03. Agent Identity and Scoped Access GA date is today (12-08); announced and reported 12-04; still no docs page.
+## grok build 2.0.13 (12-05; bug fixes, reads ~/.cursor/mcp.json). cursor.com/changelog newest 12-07 (reported). devin desktop v3.16.16. perplexity: December items (Context API subqueries/statuses, Code Mode on high/xhigh/ultra effort, Gemini 4 Carbon) — watching tier, not reported. dia 1.60.0.

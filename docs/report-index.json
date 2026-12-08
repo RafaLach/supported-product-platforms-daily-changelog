@@ -1,5 +1,46 @@
 [
   {
+    "date": "2026-12-08",
+    "scan_time": "2026-12-08 09:05",
+    "file": "report-2026-12-08.md",
+    "platforms": [
+      {
+        "name": "Amazon Bedrock",
+        "status": "changed",
+        "details": [
+          "**Web Search on Amazon Bedrock, now also on the bedrock-runtime endpoint (2026-12-07, GA).** A built-in, server-side web search tool for the Responses API. It already worked on bedrock-mantle; that earlier launch was never reported here. Supported models: OpenAI GPT-5.4 and later, and Amazon Ergo-1.0. It has its own IAM service prefix, `bedrock-websearch`. Source: https://docs.aws.amazon.com/bedrock/latest/userguide/web-search.html"
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "Claude Enterprise (Anthropic)",
+        "status": "changed",
+        "details": [
+          "**Claude Tag: read-only GitHub access (2026-12-07, Team and Enterprise).** Admins can now set each GitHub repository granted to Claude in Slack to Read-only or Read and write. Source: https://claude.com/docs/claude-tag/admins/configure-github#grant-a-repository-read-only"
+        ],
+        "tier": "primary"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "HIGH",
+        "title": "Amazon Bedrock Web Search: a server-side search and fetch tool with its own IAM prefix, already granted by four broad Bedrock policies",
+        "description": "Adding `{\"type\": \"web_search\"}` to a Responses API request on bedrock-runtime or bedrock-mantle lets the model run two operations: **Search** (the Amazon web index and knowledge graph) and **Fetch** (page content for a URL). The IAM prefix is `bedrock-websearch`, with three actions: `InvokeSearch`, `InvokeFetch` and `ExternalWebAccess`. `InvokeSearch` and `InvokeFetch` \"have been added to\" `AmazonBedrockFullAccess`, `AmazonMantleFullAccess`, `AmazonBedrockLimitedAccess` and `AmazonBedrockMantleInferenceAccess`, so every identity holding one of those policies can already web-search. `ExternalWebAccess` is granted only by `AmazonBedrockExternalWebSearchFullAccess` and `AmazonBedrockExternalWebSearchReadOnly`, and AWS says the two have \"identical effective permissions\": \"The ReadOnly policy does not restrict external web retrieval.\" The `external_web_access` request parameter defaults to `true`. AWS warns that with it on, \"an agent could encode query data into a URL and then attempt to fetch that URL from the external internet.\" Fetch \"is not limited to URLs you supply,\" so blocking `InvokeSearch` alone does not limit sources. Codex reaches Bedrock Web Search through bedrock-mantle (CLI 0.147.0 or later) and sets `external_web_access` to false.",
+        "source": "",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Claude Tag GitHub grants now carry an access level (Read-only or Read and write)",
+        "description": "Each repository granted to Claude in Slack, in a bundle or for a channel or workspace on the GitHub page, now has a level. With **Read-only**, the Claude GitHub App \"can then clone the repository and read its issues and pull requests, but it can't push, open pull requests, or comment,\" and it can read workflow runs but not change them. The level \"doesn't apply in one-to-one DMs from members who have connected a Claude account,\" because those run on the member's own account. With **Read and write**, Claude can \"edit files under `.github/workflows/` and open a pull request with the change\" and trigger push and pull_request workflows. Claude is the pull-request author, so \"the person who asked Claude for a change can approve and merge it alone\" on a branch that needs one review. The admin page's **Access from** table lists each granted repository, whether it was set for a place or by a bundle (\"Set by\"), and where it applies (\"Used at\").",
+        "source": "",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      }
+    ]
+  },
+  {
     "date": "2026-12-07",
     "scan_time": "2026-12-07 09:50",
     "file": "report-2026-12-07.md",
@@ -625,263 +666,6 @@
         "description": "Kiro memory now syncs across IDE, CLI and Web when the user consents (off by default; Enterprise `cloud_memory.enabled` defaults to `false`). Synced memories live at `~/.kiro/identities/<user>/memories/` and in the cloud (us-east-1, eu-central-1), and \"do not expire.\" Import takes a `.jsonl` file exported from Claude Code, Codex or Kiro Crew. Kiro \"checks each line for format, scope, secrets, and duplicates. It does not review what a memory says.\" Import works \"even when Memory is off,\" and Kiro Crew reads synced memories. AIRT should test planted memories carried from another assistant into Kiro. Endpoint coverage should read the memory directories and `cloud_memory.enabled`",
         "source": "https://kiro.dev/docs/memory/",
         "module": "AIRT",
-        "action": "New Coverage Required"
-      }
-    ]
-  },
-  {
-    "date": "2026-11-30",
-    "scan_time": "2026-11-30 08:27",
-    "file": "report-2026-11-30.md",
-    "platforms": [
-      {
-        "name": "Claude Enterprise (Anthropic)",
-        "status": "changed",
-        "details": [
-          "**Self-hosted Claude Managed Agents (2026-11-12).** The whole Managed Agents service (`cma-server`: API, agent loop, agents, sessions, history) runs on customer infrastructure, with any inference provider. Access is through the Anthropic account team. Source: https://platform.claude.com/docs/en/managed-agents/self-hosted",
-          "**Claude Tag API, beta (2026-10-23).** 14 Admin API endpoints that manage Claude-in-Slack channel and workspace settings, and attach **Access bundles**. Source: https://platform.claude.com/docs/en/manage-claude/claude-tag-api",
-          "**Message threads, beta (2026-11-02).** The server holds the conversation state, so later requests send only the new messages. Source: https://platform.claude.com/docs/en/build-with-claude/message-threads",
-          "**Org security controls (2026-11-05, 2026-10-20).** New items: a Compliance API security-posture data source, an org IP allowlist, sign-out-everywhere for members, and an org-level web fetch kill switch with domain lists that Managed Agents also follow. Source: https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/overview",
-          "**Linked billing, beta (2026-11-17).** Third-party apps bill their Claude usage to a customer's Claude organization. Source: https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing",
-          "Context, not reported separately: Claude Fable 5.2 and Mythos 5.2 (2026-11-09; Mythos 5.2 is verification-program gated, the same entitlement pattern as before), organization webhooks and user profiles (2026-10-20), the Usage and Cost Analytics API (2026-10-29), and API version `2026-10-21` with major SDK bumps."
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "ChatGPT Enterprise (OpenAI)",
-        "status": "changed",
-        "details": [
-          "**Agents API scheduled automations (2026-10-23).** `v1/agents/automations`, plus an `automations` tool that lets an agent schedule its own follow-up runs. Source: https://developers.openai.com/api/docs/guides/agents-api/sessions/automations",
-          "**Agents API automatic review (2026-10-30).** `review: \"auto_review\"` lets an OpenAI-managed model approve shell, file, network and MCP requests. Source: https://developers.openai.com/api/docs/guides/agents-api/sessions/approvals",
-          "**GPT-Live outbound phone calls (2026-11-02) and Live MCP configuration (SDK 2026-11-18).** Source: https://developers.openai.com/api/docs/guides/voice-sip?api=live#place-an-outbound-call",
-          "Context, not reported separately: GPT-6.2 Astra and Sol (2026-11-17), GA of the Decisions API (2026-10-22), `gpt-6-cyber` behind Daybreak (2026-11-05), SDK support for workload identity federation rules and org external keys (2026-11-03 and 10-31), and Codex CLI per-tool approval reviewers and Bedrock Runtime selection (0.172.0, 2026-11-24)."
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Amazon Bedrock AgentCore",
-        "status": "changed",
-        "details": [
-          "**Harness managed defaults now come from Strands Harness.** The built-in tool set, model and instructions change automatically unless they are pinned. Source: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-tools.html",
-          "**Runtime Instances privilege mode and nested virtualization.** Source: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-instances-privilege-mode.html",
-          "**Agent Registry skill packages synced from S3 and GitHub.** Source: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/registry-skill-packages.html",
-          "**Gateway AWS Marketplace connector for x402 paid endpoints.** Source: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-connector-aws-marketplace.html",
-          "Context, not reported separately:",
-          "New data-plane operation `InvokeWebSearch`, the only delta in the literal operation list (now 68 operations)."
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Amazon Bedrock",
-        "status": "changed",
-        "details": [
-          "**Trusted access programs (2026-11-23).** A new enrollment entity at organization, account and project level for provider offers that change model access, retention and review. The first programs are Anthropic `anthropic-efs` and `anthropic-edc`. Source: https://docs.aws.amazon.com/bedrock/latest/userguide/trusted-access-programs.html"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Microsoft Copilot Studio",
-        "status": "changed",
-        "details": [
-          "**MCP and A2A channels, preview (October 2026).** A Copilot Studio agent can be published as a remote MCP server or A2A agent. Source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/publication-channels-mcp-agent-to-agent",
-          "**Agent accounts, Frontier preview (October 2026).** Agents get their own Entra identity, mailbox and Teams presence. Source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/authoring-agent-account",
-          "**Work IQ GA, write operations on by default (October 2026).** Source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/add-work-iq",
-          "Context, not reported separately: event triggers, marketplace-shared skills, Foundry and A2A connected agents, the Copilot Studio MCP server for VS Code and GitHub Copilot CLI, and admin control of knowledge sources in PPAC."
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Microsoft Copilot (M365) / Agent 365",
-        "status": "changed",
-        "details": [
-          "**Agent 365 connected platforms (Ignite, 2026-11-17).** Microsoft's registry now pulls in agents from AgentCore, Bedrock, Vertex AI, Agentforce, Anthropic Managed Agents, Databricks, Oracle and Snowflake, and assigns Entra Agent IDs to external and local agents. Source: https://learn.microsoft.com/microsoft-agent-365/admin/connected-platforms"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Google Vertex AI (Gemini Enterprise Agent Platform)",
-        "status": "changed",
-        "details": [
-          "**Antigravity CLI default-on in Workbench instances, preview (2026-11-10).** Source: https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/antigravity-cli"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Cursor",
-        "status": "changed",
-        "details": [
-          "**Agent SDK, GA (2026-10-20), and Build Live Apps (2026-11-05).** Source: https://cursor.com/changelog/agent-sdk"
-        ],
-        "tier": "watching"
-      },
-      {
-        "name": "Kiro (not in sources.json)",
-        "status": "changed",
-        "details": [
-          "**Kiro for VS Code (2026-11-19) and hooks that auto-answer permission prompts (IDE 1.4.236 / CLI 3.4.0).** Source: https://kiro.dev/docs/hooks/types/"
-        ],
-        "tier": "primary"
-      }
-    ],
-    "findings": [
-      {
-        "severity": "HIGH",
-        "title": "Self-hosted Claude Managed Agents moves the whole agent service, with its agents, sessions and history, off Anthropic and out of Anthropic's admin surfaces",
-        "description": "Since 2026-11-12 a customer can run `cma-server` (API, agent loop, store of agents, sessions and session history) on its own infrastructure, backed by PostgreSQL 16+. Models can come from Anthropic or \"a provider that you choose\". Workers run the agent's shell and file tools, and \"the worker doesn't isolate that shell\". Isolation exists only if the customer deploys the Docker Compose stack or the `cma-sandboxes` Helm chart.",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "Bedrock trusted access programs: enrolling one project can turn off ZDR and switch every Bedrock call in the Region to AWS review",
-        "description": "A new enrollment entity, `arn:aws:bedrock::aws:trusted-access-program/{id}`, lets model providers change \"which of the provider's models you can use or how Amazon Bedrock handles your requests\", including retention and human review. The first programs are Anthropic `anthropic-efs` and `anthropic-edc`. They cover Fable 5 to 5.2, Mythos 5 to 5.2, and Opus and Sonnet 5.5 \"when used through CVP\".",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "OpenAI Agents API agents can schedule their own future runs, with no approval gate",
-        "description": "`POST /v1/agents/automations` (beta, `OpenAI-Beta: agents=v1`) creates `periodic` (cron + timezone) or `once` (`run_at`) automations. Each targets a `new_session` (agent, OpenAI-hosted environment, input) or an `existing_session` (instructions).",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "OpenAI Agents API auto-review hands shell, file, network and MCP approvals to an OpenAI model, and the default mode approves nothing at all",
-        "description": "`review` on Agents API sessions takes `\"auto_review\"` or `\"none\"` (the default).",
-        "source": "",
-        "module": "AIRT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "Copilot Studio agents can now be published as remote MCP servers and A2A agents that any user in the tenant can call",
-        "description": "In preview (early-release environments only), the **MCP client** and **A2A client** channels expose a published Copilot Studio agent to external MCP and A2A clients. Auth is Entra OAuth on behalf of the signed-in user, through a single-tenant app registration.",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "Copilot Studio agent accounts: agents get an Entra identity, mailbox and Teams presence, and a shared memory that can't be turned off and ignores permissions",
-        "description": "In the Frontier preview, a Copilot Studio agent gets \"its own Microsoft Entra ID, mailbox, and presence\". Copilot Studio also creates a separate Entra Agent ID for each agent with an account.",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "Agent 365 connected platforms: Microsoft now stores long-lived keys to AWS, Google, Salesforce, Anthropic and other agent platforms, and assigns Entra Agent IDs to their agents",
-        "description": "Announced at Ignite (2026-11-17). An Agent 365 AI administrator connects:",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "AgentCore harness capability sets now grow by themselves: with `allowedTools` unset, a harness gets shell, write and subagent tools that \"can gain new tools\"",
-        "description": "AgentCore harness managed defaults now run on Strands Harness. With `allowedTools` omitted or set to `[\"*\"]`, the harness \"uses the current recommended built-in tool set\" (`shell`, `read`, `write`, `edit`, `todo_write`, `retrieve_context`, `subagent`, `web_fetch`). \"The recommended set can gain new tools as the harness improves.\"",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "AgentCore Runtime Instances can run agents as root on the EC2 host, with KVM inside",
-        "description": "Setting `capacityProviderConfiguration.operatingSystemConfiguration.linux.privilegeMode = PRIVILEGED` runs the agent as UID 0. Container agents get `docker run --privileged`: all capabilities, no seccomp, all devices. \"Root inside the container is root on the instance.\"",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "AWS Agent Registry now serves executable skill packages synced from GitHub and S3, without scanning them",
-        "description": "Skill records can hold a ZIP package (`SKILL.md` plus scripts and references), uploaded or synced from S3 (IAM role) or a GitHub `tree` URL (an AgentCore Identity OAuth provider).",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "AgentCore Gateway AWS Marketplace connector lets agents discover pay-per-call x402 endpoints and pay them",
-        "description": "A built-in connector (`connectorId: \"aws-marketplace\"`) gives agents `SearchListings` (x402-enabled listings only), `GetListing` and `ListFulfillmentOptions`. These return `endpointUrl`, `integrationProtocols` (`MCP`, `A2A`) and payment protocols. The agent then pays the endpoint's HTTP 402 challenge with AgentCore Payments. The page documents no spending limit or allowlist. It extends the AgentCore Payments coverage reported earlier: agents can now find new paid MCP and A2A tools on their own and reach them. AISPM should flag gateways that combine this connector with a payment instrument. AIDR should log the third-party endpoints that agents pay",
-        "source": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-connector-aws-marketplace.html",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Claude message threads keep conversation state on Anthropic's side, so requests carry only new turns and inline inspection misses earlier context",
-        "description": "`/v1/messages` with `thread: {type: \"create\"}` and then `{type: \"continue\", previous_message_id}` (beta `message-threads-2026-08-12`). Threads are available on the Claude API, Claude Platform on AWS, Claude on Google Cloud (Anthropic managed) and Foundry.",
-        "source": "",
-        "module": "AIDR",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Claude Tag API makes Claude-in-Slack configuration inventoriable, except what an Access bundle actually grants",
-        "description": "Beta `experimental-claude-tag-2026-10-21`, Admin API keys only, scopes `read:claude_tag` and `write:claude_tag`. It has 14 endpoints over Slack channels (`slch_`), workspaces (`slws_`), Access bundles (`capp_`) and bundle targets (`btgt_`).",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Claude org posture is now readable through the Compliance API, and the new IP allowlist has documented holes",
-        "description": "The Compliance API security-posture data (beta, Enterprise) returns controls with `current_value`, `desired_state` and a `rating` (`passed`/`failed`/`not_attested`/`descriptive`). An `accepted_risk` attestation counts as **passed** for 90 days. Attestation comments never appear in the API or the Activity Feed.",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Claude Linked billing lets a third-party app bill its Claude usage to your organization, outside your org's ZDR, BAA, CMEK and IP allowlist",
-        "description": "An Admin or Billing user approves a connection that \"belongs to the customer's organization, not to the person who approved it\". The vendor's operator service account then sends `/v1/messages` or `/v1/chat/completions` with `anthropic-user-profile-id` and `billing_policy.bill_to: user_profile` (beta `user-profiles-billing-2026-10-01`).",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Copilot Studio Work IQ is added to every new Copilot-harness agent with write operations on and no write toggle",
-        "description": "Work IQ (GA) is \"added automatically to every new agent that uses the Microsoft Copilot harness\", with all workloads selected: SharePoint, OneDrive, Outlook mail, Teams, Calendar and People. \"Write operations are on by default.\"",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "GPT-Live voice agents can now place outbound phone calls to any number and call MCP servers mid-conversation",
-        "description": "`POST /v1/live/sessions` with `transport.type: \"sip\"`, `transport.destination` (any E.164 number), and a SIP trunk with digest credentials (GA for all orgs, 2026-11-02).",
-        "source": "",
-        "module": "AIDR",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Antigravity CLI is on by default in new Vertex Workbench instances and runs as the instance service account",
-        "description": "New `workbench-instances-2603`+ instances set `enable-antigravity=true` unless told otherwise (preview, 2026-11-10). They also add the `%%agy` cell magic.",
-        "source": "",
-        "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Cursor agents now ship running software: Agent SDK bots on Slack, webhooks and cron, and agent-built Live Apps with team secrets",
-        "description": "The **Agent SDK** (GA 2026-10-20) is a project of `instructions.md`, `tools/`, `skills/`, `mcp-connections/` and `channels/`.",
-        "source": "",
-        "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Kiro now runs inside VS Code under a new extension ID, and workspace hooks can auto-approve tool calls",
-        "description": "**Kiro for VS Code** (`kiro.kiro-for-vscode`, 2026-11-19, on the VS Code Marketplace and Open VSX) reads the workspace `.kiro` folder: steering, skills, MCP servers, hooks, workflows and memory.",
-        "source": "",
-        "module": "ENDPOINT",
         "action": "New Coverage Required"
       }
     ]
