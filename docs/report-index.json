@@ -1,5 +1,175 @@
 [
   {
+    "date": "2026-12-09",
+    "scan_time": "2026-12-09 10:07",
+    "file": "report-2026-12-09.md",
+    "platforms": [
+      {
+        "name": "Claude Enterprise (Anthropic)",
+        "status": "changed",
+        "details": [
+          "**Workload authorization grants (WAG) for Claude Managed Agents (2026-12-08, beta, by request).** A managed agent can call an OAuth-protected MCP server under its own agent identity, with no customer-held token. New vault credential type `wag`. Source: https://platform.claude.com/docs/en/managed-agents/workload-authorization-grants",
+          "**Centralized Management is out of beta (2026-12-08).** A parent organization above Enterprise, Team and Claude Platform orgs, managed at admin.claude.com, with Parent Owner and Parent Admin roles and Admin API keys that work across every child org. Source: https://support.claude.com/en/articles/18232924-get-started-with-centralized-management",
+          "**Compliance API copies parent-level activities into each child org (2026-12-08, rolling out).** Sign-in and security-setting events now appear under each child org's key. Source: https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed#activities-copied-to-each-organization",
+          "**Claude Code auto mode: the built-in safety check is ending, replaced by a server-side review (Claude Code v2.1.339, now documented).** Source: https://code.claude.com/docs/en/permission-modes#server-side-classifier-review"
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "Microsoft Copilot (M365) \u2014 Microsoft Graph (Entra, Defender, Purview)",
+        "status": "changed",
+        "details": [
+          "**Defender agentic security API (beta, 2026-11-02).** Apps can start Microsoft security agent runs (\"playbooks\") through `/security/agenticSecurity/sessions`. Source: https://learn.microsoft.com/en-us/graph/api/resources/agenticsecurityroot?view=graph-rest-beta",
+          "**Purview DLP for agent interactions (beta, first added 2026-09-03, reshaped 2026-10-22).** Tenant-scoped `processContent` evaluates content in an agent interaction against DLP policies, with agent, tool and MCP-server participants. Source: https://learn.microsoft.com/en-us/graph/api/tenantdatasecurityandgovernance-processcontent?view=graph-rest-beta",
+          "**Agent identity lifecycle policies (beta, 2026-10-01).** Entra can disable or delete Copilot Studio and Foundry agent identities that are inactive, lack sponsors or miss attestation. Source: https://learn.microsoft.com/en-us/graph/api/resources/identitygovernance-agentidentitylifecyclepolicy?view=graph-rest-beta",
+          "**Agent communication configuration (beta, 2026-08-24).** Teams message routing for agent identities and blueprints: which messages an agent receives and the callback URI they go to. Source: https://learn.microsoft.com/en-us/graph/api/resources/agentcommunicationconfiguration?view=graph-rest-beta",
+          "**Agent ID sign-in metrics (beta, 2026-10-22).** Success and failure counts for autonomous and interactive agent sign-ins. Source: https://learn.microsoft.com/en-us/graph/api/serviceactivity-getmetricsforagentidautonomoussigninsuccess?view=graph-rest-beta",
+          "**`managerApplications` on agent identities, blueprint principals and agent users (v1.0; agentIdentity 2026-08-27, agentUser 2026-10-23).** Source: https://learn.microsoft.com/en-us/graph/api/resources/agentuser?view=graph-rest-1.0"
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "Amazon Bedrock",
+        "status": "changed",
+        "details": [
+          "**Daybreak for OpenAI models, with Daybreak Blue as a self-service trusted access program (doc history 2026-12-08, preview).** Source: https://docs.aws.amazon.com/bedrock/latest/userguide/openai-daybreak.html"
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "Kiro (AWS)",
+        "status": "changed",
+        "details": [
+          "**Kiro CLI 3.9.0 (2026-12-07): hooks inside agent plugins (powers), and background jobs.** Source: https://kiro.dev/docs/powers/create/#adding-agent-plugin-hooks"
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "Google Gemini Enterprise / Antigravity",
+        "status": "changed",
+        "details": [
+          "**Antigravity agent plugins and Plugin Marketplace, now with admin controls (admin controls 2026-12-08; marketplace launched 2026-10-29, never reported).** Source: https://antigravity.google/docs/plugins",
+          "**Gemini Enterprise Microsoft 365 data store: 37 more actions (2026-12-08).** Includes Outlook inbox rules, automatic replies and forwarding drafts. Source: https://docs.cloud.google.com/gemini/enterprise/docs/release-notes#December_08_2026"
+        ],
+        "tier": "primary"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "HIGH",
+        "title": "Claude Managed Agents workload authorization grants: agents get their own OAuth identity at MCP servers",
+        "description": "A managed agent now calls an OAuth-protected MCP server \"under its own identity, not as you\". The customer stores no token or secret; it adds a vault credential of the new type `wag` (fields `mcp_server_url`, optional `scope` up to 16 values, optional `aud_tenant`; the `auth` fields can't be changed after creation). The response returns an `issuer` URL (`https://identity.anthropic.com/issuers/iss_\u2026`), shared by all of the org's `wag` credentials, which the customer registers with the MCP server's authorization server. Claude signs a short-lived ES256 JWT grant (`typ` `oauth-wag+jwt`, at most 45 seconds) with `sub` `wimse://identity.anthropic.com/issuers/<iss>/agent/<agent_id>`, plus `tenant`, `workspace`, `agent_id`, `nickname` and `scope` claims, and exchanges it with the jwt-bearer grant type and no client authentication. \"Agents that share the vault don't share an identity: each agent's grant carries its own agent ID.\" All sessions of one agent share one access token, and inline agents and outcome evaluations use the session agent's token. Anthropic warns server operators: \"If you check only the issuer, every agent in the customer's organization can get access \u2026 don't use `nickname` for authorization.\" Authorizing a workspace ID \"covers every current and future agent in that workspace.\" Only the `developer` role or Workspace Developer can create these; \"Admin API keys aren't supported.\" No grant-issuance audit event is documented; failures surface only as `session.error` (`mcp_authentication_failed_error`, `mcp_connection_failed_error`) or `agent.mcp_tool_result` with `is_error`. Not eligible for ZDR.",
+        "source": "",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "HIGH",
+        "title": "Claude Centralized Management: a parent organization with cross-org admin keys that outlive their creator",
+        "description": "Centralized Management is out of beta. A new parent organization sits above Enterprise, Team and Claude Platform orgs and is managed at admin.claude.com. SSO and Require SSO (per domain), SCIM, domain verification, connector domain restriction, restriction of org creation, Compliance API keys and groups move to the parent. New roles: Parent Owner and Parent Admin. \"A parent role doesn't add someone to a child organization or let them sign in to it,\" and \"Removing them from your organizations or directory doesn't remove their parent role.\" \"Enrollment can't be undone, and it can complete as soon as someone starts setup.\" Admin API keys created at admin.claude.com work across every child org. \"Keys belong to the parent organization and stay active after the person who created them is removed from it,\" and \"A key with delete:compliance_user_data can permanently delete data in any organization under the parent.\" Compliance-scoped keys need a parent owner. Keys created in claude.ai or the Console now cover one org, but existing cross-org keys keep their access. Known gap: \"Until it ships, every Enterprise child admin can see every group under the parent.\"",
+        "source": "",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Claude Compliance API copies parent-level events into each child org, which double-counts in collectors",
+        "description": "A key restricted to one org now receives that org's own copies of parent-level events: `sso_login_succeeded`, `magic_link_login_succeeded`, `social_login_succeeded`, `user_logged_out`, `sso_login_failed`, `magic_link_login_failed`, `org_sso_toggled`, `org_domain_sso_enforcement_updated`, `org_connector_domain_guard_updated` and `org_compliance_api_settings_updated`. A parent-org key \"never returns copies, even when it filters by `organization_ids[]`.\" Each copy has its own `id`, so a collector that pulls with both a parent key and child keys will double-count sign-ins and security-setting changes. \"Activities from before December 2026 have none,\" and \"A page can hold fewer than `limit` activities while `has_more` is `true`.\" Rolling out gradually to parent orgs. AIDR's Claude ingestion should dedupe copied events across keys and must not stop paging on a short page",
+        "source": "https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed#activities-copied-to-each-organization",
+        "module": "AIDR",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Claude Code auto mode moves its safety check server-side, and the request now carries user and repo context",
+        "description": "Anthropic \"can end Claude Code's built-in safety check for the Code sessions of an organization whose gateway forwards requests to the Claude API. No setting brings the check back.\" The replacement: each model request carries the `anthropic-beta: dangerous-tool-use-2026-09-03` header and a top-level `safeguards` field, and the verdict comes back as `safeguard_results` in the `message_delta`. It is on by default for Bedrock, Google Cloud, Foundry and any `ANTHROPIC_BASE_URL` gateway from v2.1.278; the Claude Desktop third-party key `inferenceGatewayAutoModeServerChecks` defaults to on. If no verdict comes back, \"Claude Code denies the action rather than run it unreviewed\"; after the built-in check ends, Code asks the user to approve each action, and scheduled tasks refuse \"without asking anyone.\" The `safeguards` field contains auto mode rules, permission rules, folder paths including the home folder, a user name (device login or the part of the Git email before the @), and the Git branch and remotes. \"A gateway that logs request bodies logs this field too.\"",
+        "source": "",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "HIGH",
+        "title": "Microsoft Defender agentic security API: apps can start Microsoft security agent runs through Graph",
+        "description": "A new beta resource tree at `/security/agenticSecurity` (`agenticSecurityRoot`) with `playbookDefinition` (a catalog), `investigationSession`, `agentRun`, `agentInfo`, `agentRunFailureInfo`, `investigationInput`, `investigationOutput`, `investigationIdentitySet` and a `cancel` method. `POST /security/agenticSecurity/sessions` starts a playbook; the doc examples run \"the Threat Intelligence agent\" on \"Extract threat intelligence\" and `investigate-incident` (\"Investigate attack\") with a `defenderIncidentId` or `defenderAlertId` input. Runs can pause for input (`pendingInput`, `waitingForInput`), and \"outputs are session-owned stored files\" that can be downloaded. New permissions `Perception.Manage.All` (start) and `Perception.Read.All` (list), both delegated and application; global cloud only. `agentInfo` records the agent's Entra `applicationId`. \"initiatedBy \u2026 The initiating principals recorded by the service, when available. \u2026 This property doesn't select an execution identity.\" Not documented: which identity a session runs as, and the licensing or product name.",
+        "source": "",
+        "module": "AIDR",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "HIGH",
+        "title": "Microsoft Purview DLP for agent interactions: inline block verdicts per agent, tool and MCP server",
+        "description": "Tenant-scoped `POST /security/dataSecurityAndGovernance/processContent` processes \"content from an agent interaction against tenant data protection policies. The protected agent is identified in protectedAppMetadata.applicationLocation, and the other parties in the interaction are identified in activityMetadata.participants.\" It was first added on 2026-09-03 (with `evaluationScope`, `policyLocationTool` and `locationExclusions`) and reshaped on 2026-10-22: `policyLocationTool` was removed and replaced by `policyLocationAgent`, `agentMetadata` and `interactionParticipant` with three subtypes, `agentParticipant`, `toolParticipant` and `userParticipant`. `agentMetadata` carries `agentBlueprintId`, `agentAdministrativeUnitId`, `agentOwner`, `agentPublisher`, `altAgentIds`, `isEntraAgentId` and `agentCategory`, with examples `Agents.Foundry.MicrosoftAzure`, `Agents.Copilot.Studio` and `Agents.Local`. `toolParticipant.mcpServerId` is \"The stable identifier of the Model Context Protocol (MCP) server that hosts the tool.\" The example response returns `restrictAccess` / `block`; the example caller is `Agent365.Sydney`. Permission `Content.Process.All` \"requires administrator consent.\"",
+        "source": "",
+        "module": "AIDR",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "HIGH",
+        "title": "Entra agent identity lifecycle policies: automatic disable or delete of Copilot Studio and Foundry agents",
+        "description": "New `agentIdentityLifecyclePolicy` under `identityGovernance` \"governs the lifecycle of agent identities through compliance rules and enforcement actions.\" Rules: `inactivityRule` (non-compliant when inactive beyond `lastActivityThresholdInDays`), `sponsorPresenceRule` (at least `minimumSponsorCount` sponsors) and `periodicAttestationRule`. Enforcement: `disableOnlyEnforcementAction`, `deleteOnlyEnforcementAction` or `disableThenDeleteEnforcementAction`, applied after `gracePeriodInDays`. Scope can be limited by builder platform (`includedAgentBuilderPlatforms`: `microsoftCopilotStudio`, `foundry`). `policySource` is `userCreated` or `systemDefault`. Also new: `lifecyclePolicyReport`, `lifecyclePolicySubjectReport`, an `impact` simulation, `restore`, `complianceIssue`, an `attest` method on `agentIdentity`, `servicePrincipal` and `user` (\"Attestation updates the identity's lifecycle state and can clear attestation-related compliance issues\"), and `addSelfAsSponsor` / `removeSelfAsSponsor` on `user`. Limits: 10 rules per policy, 10 policies per subject type per tenant; rules are ANDed. Not documented: whether a `systemDefault` policy ships enabled, and the permissions for `attest` (its table reads \"Not supported.\").",
+        "source": "",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "HIGH",
+        "title": "Entra agent communication configuration: agents set to receive every Teams message, delivered to any callback URI",
+        "description": "New `communicationConfiguration` relationship on `agentIdentity` and `agentIdentityBlueprint`, holding \"the endpoint binding (bot ID or callback URI) and the Teams message notification settings that agents use to receive messages.\" Entities: `agentCommunicationConfiguration`, `agentEndpointConfiguration` (`apiBased` or `botBased`; Microsoft recommends `apiBased`), `agentTeamworkConfiguration` and `agentConversationConfiguration`. `messageNotificationMode` is `atMentionedMessagesOnly` or `allMessages`, set separately for channels, group chats, one-on-one chats and meeting chats. On a blueprint, `isOverridableAtAgentIdLevel` decides whether each instance can override the setting (\"when false, every instance inherits it\"). Update \"is a full replace \u2026 properties that are omitted are cleared.\" The doc example sets channels to `allMessages` with `callbackUri: https://agent.contoso.com/api/messages`. New permissions: `AgentCommunicationConfiguration.ReadWrite` (delegated) and `AgentCommunicationConfiguration.ReadWrite.All` (application).",
+        "source": "",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Entra Agent ID sign-in metrics: autonomous vs interactive",
+        "description": "Four new beta functions on `/reports/serviceActivity/`: `getMetricsForAgentIdAutonomousSignInSuccess`, `\u2026AutonomousSignInFailure`, `\u2026InteractiveSignInSuccess` and `\u2026InteractiveSignInFailure`. \"In Agent ID autonomous sign-ins, the agent signs in and acts as itself \u2026 These sign-ins are distinct from Agent ID interactive sign-ins, in which agents sign in on behalf of human users.\" Counts only, in 5, 10, 15 or 30 minute buckets, 30-day lookback, permission `Reports.Read.All`. AIDR can use the autonomous-failure series as a tenant-level baseline for agent credential misuse; it does not identify individual agents",
+        "source": "https://learn.microsoft.com/en-us/graph/api/serviceactivity-getmetricsforagentidautonomoussigninsuccess?view=graph-rest-beta",
+        "module": "AIDR",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Entra `managerApplications`: the apps authorized to manage an agent's blueprint",
+        "description": "\"The application IDs (appId values) authorized to manage the agent user's backing agent blueprint. Read-only. \u2026 Returned only with `$select` and the `microsoft.graph.agentUser` type cast.\" Added to `agentIdentity` and `agentIdentityBlueprintPrincipal` (beta 2026-08-14, v1.0 2026-08-27) and to `agentUser` (v1.0 2026-10-23). A default GET does not return it. AISPM should request it explicitly and add an agent-to-managing-application edge to the inventory graph, flagging agents whose blueprint can be managed by third-party or unowned apps",
+        "source": "https://learn.microsoft.com/en-us/graph/api/resources/agentuser?view=graph-rest-1.0",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Bedrock Daybreak: OpenAI cyber models with fewer refusals, now self-service via a Bedrock trusted access program",
+        "description": "\"Approved teams get OpenAI models with fewer refusals for security work.\" **Daybreak Blue** is a new Bedrock trusted access program (`openai-daybreak-blue`, ARN `arn:aws:bedrock::aws:trusted-access-program/openai-daybreak-blue`) with self-service enrollment: `StartTrustedAccessProgramAccountApplication`, the OpenAI form, then `PutTrustedAccessProgramAccountEnrollment --opt-in enabled` (organization and project versions exist). Prerequisites: outbound identity federation, `sts:GetWebIdentityToken`, Business or Enterprise Support. **Daybreak Red** is granted through the AWS account team: \"AWS turns on Daybreak Red for the accounts that you specified. You don't need to opt in.\" Model IDs: `openai.gpt-daybreak-blue-5.6-sol`, `openai.gpt-daybreak-blue-6-sol`, `openai.gpt-daybreak-blue-6-luna`; Red only: `openai.gpt-5.6-cyber`, `openai.gpt-6-cyber`. \"This SCP doesn't block access that AWS turns on through your AWS account team, such as Daybreak Red.\" \"CloudTrail in your account doesn't record approvals or revocations that the provider or AWS makes.\" \"ZDR isn't available for GPT-6 Cyber.\" The 11-30 trusted access programs finding listed only the two Anthropic programs; this adds the OpenAI ones.",
+        "source": "",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Kiro agent plugin hooks: powers can now run commands on the user's machine",
+        "description": "Kiro CLI 3.9.0 (2026-12-07) lets a power built on Agent Plugins 1.1 ship a `hooks.json` at its root, next to `plugin.json` and `mcp.json`. It maps events (the doc example uses `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse` and `Stop`) to handlers of the form `{ \"command\": ..., \"args\": [...] }`. \"Hook handlers run commands on the user's machine with the user's access.\" A handler gets the event as JSON on stdin and may print one JSON object back; a non-zero exit counts as failure \"and Kiro carries on as if the handler said nothing.\" No install-time or run-time approval for hooks is documented; the docs say to review a power's source and \"Only install powers from trusted sources.\" The only gate: \"When an ACP client opens a workspace as untrusted, Kiro does not load Agent Plugins that contain hooks.\" Plugin MCP servers are \"managed internally by Kiro and are not added\" to `~/.kiro/settings/mcp.json`, so plugin hooks are equally invisible to scanners that read standard config files. Requires a V3 session with all three manifests on schema 1.1.0. Also new: background jobs (\"Auto background, on by default, moves long shell commands to the background\"; \"Kiro starts most subagents in the background\"). Not documented: hook logging, whether a hook can block a tool call, the on-disk install path for powers.",
+        "source": "",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "HIGH",
+        "title": "Google Antigravity agent plugins and Plugin Marketplace: installable bundles of skills, MCP servers, subagents and hooks",
+        "description": "Antigravity plugins \"package reusable skills, Model Context Protocol (MCP) servers, custom agents and subagents, rules, and lifecycle hooks into a single versioned unit,\" defined by `plugin.json` (or `.antigravity-plugin/plugin.json`). Hooks are \"Synchronous shell commands or prompt evaluations that inspect, block, or augment agent lifecycle events and tool calls,\" and \"Bundled `PreToolUse`, `PostToolUse`, `SessionStart`, and `Stop` hooks run automatically in the background.\" Locations: workspace `.agents/plugins/`, global `~/.gemini/config/plugins/`. Install sources: `antigravity-plugins-official` (the default for a bare name), `antigravity-plugins-partners`, any GitHub URL (`agy plugin install https://github.com/<owner>/<repo>`) or a local path. Plugins needing config variables install disabled; OAuth-only plugins install enabled. Launch partners: Atlassian, Datadog, Figma, Stripe, SentinelOne. The marketplace launched 2026-10-29 and was never reported. On 2026-12-08 Gemini Enterprise added admin toggles \"Enable agent plugins\" and \"Enable the plugin marketplace\" (Plugins, AI developer tools tab), and a `pluginControls` object in MDM-pushed `admin_settings.json` for pay-as-you-go and Enterprise Gateway deployments. Google warns that its MCP admin controls work \"on a best-effort basis because the IDEs can inject their own MCP tools that aren't subject to enforcement.\" Not documented: the toggles' defaults and `pluginControls` schema (the admin page has not been updated), what \"verified\" means for marketplace plugins, and any logging.",
+        "source": "",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Gemini Enterprise Microsoft 365 data store adds 37 actions, including Outlook inbox rules and automatic replies",
+        "description": "The M365 data store (reported 2026-12-02) gains write actions. Excel: create worksheets and tables; add, update and delete rows, columns, ranges and charts. Outlook: create and update inbox rules, configure automatic replies, create forwarding drafts, cancel events, create categories. To Do: create and update tasks. Teams: list and retrieve meeting transcripts, create teams, reply to chat messages, edit channel message replies, create or replace Shifts schedules. \"All permissions are delegated: the connector acts as the signed-in user,\" and \"only **Get my profile** is enabled by default.\" Inbox rules and automatic replies are mailbox persistence and forwarding primitives, and transcript retrieval gives the agent meeting content. The connector page still lists inbox rules and automatic replies as read-only (`MailboxSettings.Read`), so the Graph permissions for the new actions are not yet verified. AISPM should inventory which M365 actions each Gemini Enterprise data store enables and flag inbox-rule, automatic-reply and transcript actions. AIDR should treat Gemini-created inbox rules as a forwarding risk",
+        "source": "https://docs.cloud.google.com/gemini/enterprise/docs/connectors/ms-365#supported-actions",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      }
+    ]
+  },
+  {
     "date": "2026-12-08",
     "scan_time": "2026-12-08 09:05",
     "file": "report-2026-12-08.md",
@@ -482,189 +652,6 @@
         "title": "Codex memory v2 is on by default and imports other agents' memories",
         "description": "Missed since Codex CLI 0.165.0 (2026-10-27): \"Enabled memory v2 by default for fresh profiles and added support for importing external-agent memories into it.\" This matches the Kiro import reported 12-01: memories written by one assistant now carry into another. AIRT should test memories planted in Claude Code or Kiro and imported into Codex. The memory doc page was not opened; the changelog line is the only source",
         "source": "https://learn.chatgpt.com/docs/changelog",
-        "module": "AIRT",
-        "action": "New Coverage Required"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-01",
-    "scan_time": "2026-12-01 10:03",
-    "file": "report-2026-12-01.md",
-    "platforms": [
-      {
-        "name": "Amazon Bedrock AgentCore",
-        "status": "changed",
-        "details": [
-          "**Payments for agentic commerce with Amazon Pay, Stripe and PayPal (2026-11-29).** Seven new data-plane operations: `CreatePaymentIntent`, `InitiatePaymentIntent`, `AuthorizePaymentIntent`, `CapturePaymentIntent`, `CancelPaymentIntent`, `GetPaymentIntent`, `CreateBuyerApprovalUrl`. The operation list is now 75. Source: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/payments-agentic-commerce.html",
-          "**Harness connections, preview (2026-11-29).** A new resource that gives harness agents the tools of an external SaaS service through one shared credential. Source: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/connections.html",
-          "**Runtime mounts of EFS and S3 Files in PUBLIC network mode, preview (2026-11-29).** Source: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-filesystem-configurations.html",
-          "Context, not reported separately: Runtime x86 support."
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "AWS (re:Invent 2026, cross-service)",
-        "status": "changed",
-        "details": [
-          "**Amazon WorkSpaces for AI agents, preview (2026-11-29).** Claude Code is preinstalled on agent-ready WorkSpaces and runs under its own Windows account. Source: https://docs.aws.amazon.com/workspaces/latest/adminguide/agentic-workspaces.html",
-          "**AWS IAM Credential Broker, preview (2026-11-29).** Hands third-party OAuth tokens and API keys to agents and workloads that run outside AgentCore. Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/credential-broker.html",
-          "**Bedrock Guardrails stateful guardrails, gated preview (2026-11-29).** New `InvokeGuardrailChecks` API with a stateful prompt-attack check and a security-threat check. Source: https://aws.amazon.com/about-aws/whats-new/2026/11/bedrock-guardrails-stateful-guardrails-preview/",
-          "**AWS Quick hands coding work to Kiro over ACP (2026-11-30).** Source: https://docs.aws.amazon.com/quick/latest/userguide/coding-agents.html",
-          "Context, not reported separately: AWS Quick for industries (preview starter plugins, agents, skills and connectors), Quick Docs, Quick proactive capabilities, SageMaker AI optimizer and asset cataloging, Glue semantic search for agents, Amazon Connect AI agent evaluation scores."
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Claude Enterprise (Anthropic)",
-        "status": "changed",
-        "details": [
-          "**New projects experience, beta (2026-11-30).** A project now coordinates work: it runs parallel threads (remote sessions) and scheduled tasks. Team plans get it by default on December 9. Source: https://support.claude.com/en/articles/18672918",
-          "**Computer use in Claude Desktop for Team and Enterprise, beta (2026-11-20).** Off by default. Source: https://support.claude.com/en/articles/18483812-set-up-computer-use-for-team-and-enterprise-plans",
-          "**File transfers to and from connectors, beta (2026-11-24).** Off by default. Source: https://support.claude.com/en/articles/18534325",
-          "**Artifacts installed as desktop apps, beta (2026-11-24).** Source: https://support.claude.com/en/articles/18516354-install-an-artifact-as-an-app",
-          "Context, not reported separately: Enterprise Analytics API `GET /v1/organizations/analytics/projects` (beta), Claude Desktop release channels, Sonnet 4.5 retirement and removal of fast mode for Opus 4.8."
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Azure AI Foundry",
-        "status": "changed",
-        "details": [
-          "**Voice agents GA (doc 2026-11-19).** New agent kind `voice`, with telephony through Teams Phone and Twilio. Source: https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/configure-voice-agent?pivots=foundry-portal",
-          "**External-agent registration GA (doc 2026-11-11).** New agent kind `external` for agents that run outside Foundry. Source: https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/register-external-agent"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Kiro (not in sources.json)",
-        "status": "changed",
-        "details": [
-          "**Memory sync across devices, with import from Claude Code and Codex (2026-11-30).** Source: https://kiro.dev/docs/memory/",
-          "**Shared Kiro Crew (Crew 0.14.0, 2026-11-30).** One Crew shared by a team under its own API key and seat. Source: https://kiro.dev/docs/crew/shared-crews/",
-          "Context, not reported separately: Kiro Enterprise Management is now GA (its preview was reported 11-30)."
-        ],
-        "tier": "primary"
-      }
-    ],
-    "findings": [
-      {
-        "severity": "HIGH",
-        "title": "Amazon WorkSpaces for AI agents runs Claude Code under its own Windows account, with logs that leave out prompts and connector calls",
-        "description": "Agent-ready WorkSpaces (preview, US East Ohio) ship Claude Code preinstalled. \"The agent runs under its own Windows account, separate from the user,\" and model calls use an IAM role WorkSpaces creates in the customer account. By default the agent can change files only in its working folder, cannot read `.ssh`, `.aws` or `.npmrc` \"unless a policy names the exact path,\" and has no internet unless the OS policy turns it on. Tools and auto-approved actions are set in a separate Agent Harness policy. Persona configurations allow up to 25 models, 25 MCP connectors and 50 contexts (preview connectors: GitHub, Asana). Model credentials and connector tokens are held by a WorkSpaces gateway in AWS-managed accounts, not on the WorkSpace or in the customer account. Usage logs \"don't include prompts or responses\" and \"Connector calls aren't included.\" AgentCore also documents WorkSpaces as an MCP server that gives harness agents click, type and screen tools.",
-        "source": "",
-        "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "AgentCore harness connections give agents SaaS tools through one shared credential with no per-user attribution",
-        "description": "Connections (preview) are a new AgentCore resource that \"holds the connector configuration and a reference to the credential.\" Catalog connectors: Atlassian, Bright Data, Exa, Firecrawl, GitHub, Linear, PagerDuty, Parallel, Smartsheet, Stripe, Tavily, Zapier. Only public remote MCP services are supported. The docs say a connection \"acts as one shared project, application, machine user, or token owner, so it doesn't preserve each employee's own permissions or attribution in the external service,\" and \"Per-user OAuth (three-legged OAuth) and on-behalf-of access aren't supported.\" Tool restriction is left to AgentCore Policy.",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "AWS IAM Credential Broker hands third-party OAuth tokens and API keys to agents that run outside AgentCore",
-        "description": "New IAM feature (public preview, all commercial Regions). An agent on Lambda, ECS, EKS or EC2 \"presents its own AWS IAM credentials, and Credential Broker returns a third-party credential.\" Operations `GetApiKey` (`credentialbroker:GetApiKey`) and `GetOAuthToken`. Resources: credential providers and credential provider pools. Flows: client credentials, authorization code (3LO) and token exchange (on-behalf-of). Secrets sit in Secrets Manager and tokens are cached for up to one hour. The doc tells AgentCore builders to keep using AgentCore Identity, so AWS now has two agent credential vaults.",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "Claude's new projects run parallel sessions and scheduled tasks, default-on for Team plans from December 9",
-        "description": "In the new projects experience (beta), \"a project is one ongoing conversation in which Claude coordinates related work and starts a thread for each task.\" Threads run in parallel, share the project's instructions and memory, and can run scheduled tasks. Threads on a user's own computer need Remote Control, which is off by default on Team and Enterprise. Owners turn it on under Organization settings > Projects > **Project coordinator**. Eligible Team organizations get it by default on December 9 unless an owner selects \"Keep disabled.\" New projects are private to their creator.",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "Claude Desktop computer use for Team and Enterprise has no sandbox and ignores folder limits",
-        "description": "Computer use (beta, off by default) lets Claude drive the user's applications through Claude Desktop on macOS and Windows. Web and mobile can trigger it when \"Computer access\" is on and a computer has Claude Desktop open. The help article says \"Computer use has no sandbox between Claude and a user's applications\" and the folder limit \"doesn't apply to computer use.\" Controls: Organization settings > Capabilities toggle, role exclusions on Enterprise, \"Block these apps\" or \"Allow only these apps,\" and the MDM key `computerUseEnabled` (Claude Desktop 5.1231.0 or later). Screenshots are saved with the chat. No audit-log or Compliance API coverage is documented.",
-        "source": "",
-        "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "AgentCore Payments now charges real cards, and a CUSTOM_JWT payment manager lets any token holder capture",
-        "description": "Payments extends from x402 microtransactions to merchant commerce through Amazon Pay, Stripe and PayPal. New entity: the payment intent (`CREATED` \u2192 buyer approval \u2192 `INITIATED` \u2192 `AUTHORIZED` or `CAPTURED`, `PARTIALLY_CAPTURED`, `CANCELLED`, `FAILED`). The recommended split gives the agent role only create, get and cancel, and the merchant backend initiate, authorize and capture. That split holds only with the `AWS_IAM` authorizer: \"With `CUSTOM_JWT`... Any caller with a valid token for the Payment Manager can call every operation.\" `CreateBuyerApprovalUrl` returns a bearer URL, so \"A principal that can call CreateBuyerApprovalUrl can therefore confirm an approval without the buyer.\" Stripe `SETUP` capture \"charges the saved payment method without the buyer present.\" Payment limits are documented for stablecoin and AWS Billing payments only.",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "AgentCore Runtime agents in PUBLIC mode can mount EFS and S3 Files with no VPC",
-        "description": "On platform version V2 with `networkMode` `PUBLIC` (preview), agents mount EFS and S3 Files access points without subnets, security groups or mount targets. Writable mounts need `ClientWrite` actions on the execution role and a file-system policy that allows endpoint access. AWS says access from outside the VPC is off by default. AISPM should list file-system configurations on each runtime, flag writable mounts on PUBLIC-mode agents, and add the file system to the agent's data-reach map",
-        "source": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-filesystem-configurations.html",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Bedrock Guardrails adds an API that checks agent sessions for prompt attacks and malicious tool activity",
-        "description": "`InvokeGuardrailChecks` (gated preview, US East N. Virginia and US West Oregon) evaluates \"each request with the application's system prompt and the relevant session history.\" The application sends the earlier turns itself. Two checks: a stateful prompt-attack check and a security-threat check that flags \"connections to domains and IP addresses that AWS threat intelligence marks as malicious\" and \"commands that expose credentials or escalate privileges.\" AIDR should ingest these verdicts as a detection source next to its own. AIRT should test sessions where the application leaves turns out, since the check sees only the history it is sent. No doc page yet; the announcement is the only source",
-        "source": "https://aws.amazon.com/about-aws/whats-new/2026/11/bedrock-guardrails-stateful-guardrails-preview/",
-        "module": "AIDR",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Claude can send files to directory connectors, and saved files may not reach the Compliance feed",
-        "description": "File transfers (beta) let Claude send files to, and save files from, apps in the connectors directory that support it. Custom connectors and self-added MCP servers are excluded. Both directions are off by default and are set org-wide under Organization settings > Connectors > File transfers. Claude asks before the first send to each app, even in Auto mode. \"Sent files are usually recorded in its activity feed. Saved files may not be recorded.\" AISPM should read the two file-transfer settings. AIDR should treat connector file sends as an egress path and should not assume every transfer appears in the Compliance API",
-        "source": "https://support.claude.com/en/articles/18534325",
-        "module": "AIDR",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Claude artifacts install as desktop apps that can request full computer access",
-        "description": "Artifacts (beta) install as Mac or Windows apps with their own window and icon, in the \"Claude Apps\" folder or the Start menu. They can ask for notifications, keyboard shortcuts, floating windows, a menu bar or tray item, and \"Full access to this computer.\" \"Anthropic doesn't review apps before you install them,\" and they \"aren't covered by zero data retention.\" On Team plans the feature is on by default with full access off. On Enterprise it is off until an owner turns it on under Organization settings > Artifacts. Endpoint coverage should list installed Claude Apps per device and flag ones granted full access",
-        "source": "https://support.claude.com/en/articles/18516354-install-an-artifact-as-an-app",
-        "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Foundry voice agents are GA as a new agent kind with phone telephony",
-        "description": "Agent `kind` `voice` (SDK `VoiceAgentDefinition`), with telephony through Teams Phone and Twilio. Preview add-ons behind `VoiceAgents=V1Preview`: GPT-Live, handoff to inline subagents, SIP bindings, telephony campaigns and `post_call` delivery. `store` defaults to `False`, so nothing is persisted. AISPM should inventory voice agents with their phone bindings and tools. AIDR gets no stored transcript by default",
-        "source": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/configure-voice-agent?pivots=foundry-portal",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Foundry registers external agents as metadata only, with no proxy or blocking",
-        "description": "External-agent registration (GA per the Ignite post) adds agent kind `external` (`ExternalAgentDefinition`) for agents that run \"on any cloud, on-premises, or other host.\" \"Foundry stores only registration metadata for these agents. It doesn't host, proxy, or invoke the runtime.\" The link is `otel_agent_id`, matched to `gen_ai.agent.id` on OpenTelemetry spans. With `enable_sensitive_data=True`, prompts and responses are recorded in Application Insights. AISPM should read external registrations as a cross-cloud inventory source and should not treat them as governed",
-        "source": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/register-external-agent",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "AWS Quick hands coding tasks to Kiro or Claude Code on the user's machine, and Claude Code runs with full access",
-        "description": "Quick adds coding agents over the Agent Client Protocol (preview). Kiro runs locally \"as the same IAM Identity Center user who is signed in to Quick,\" and gets the handoff brief, the user's instructions and approved answers. Kiro permissions are presets (Supervised, Trust all, Read-only) plus per-tool Off, Ask or Auto and allowed paths. The doc adds: \"Claude Code doesn't support ACP permission enforcement, so it runs with full access.\" Endpoint coverage should detect the Quick ACP link and flag Claude Code as a Quick target and Kiro on \"Trust all.\"",
-        "source": "https://docs.aws.amazon.com/quick/latest/userguide/coding-agents.html",
-        "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Shared Kiro Crew runs under one API key, and every member sees every session and credential",
-        "description": "Crew 0.14.0 lets a team share one Crew that \"connects to Kiro with a Crew API key\"; \"The key is the Crew's identity,\" and the Crew holds its own seat. It requires IAM Identity Center. \"In this release there are no per-person permissions.\" Members \"can see, use, change, or share anything you give the Crew access to, including its repositories, tools, credentials, and content,\" and \"A tool that one person signs in to from inside the Crew is used by everyone's sessions.\" The AWS console \"shows presence only... It never shows your sessions or their content.\" AISPM should inventory shared Crews, their API keys, members and connected tools, and flag Crews that hold personal sign-ins",
-        "source": "https://kiro.dev/docs/crew/shared-crews/",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Kiro imports memories from Claude Code and Codex without checking what they say, then syncs them to every device",
-        "description": "Kiro memory now syncs across IDE, CLI and Web when the user consents (off by default; Enterprise `cloud_memory.enabled` defaults to `false`). Synced memories live at `~/.kiro/identities/<user>/memories/` and in the cloud (us-east-1, eu-central-1), and \"do not expire.\" Import takes a `.jsonl` file exported from Claude Code, Codex or Kiro Crew. Kiro \"checks each line for format, scope, secrets, and duplicates. It does not review what a memory says.\" Import works \"even when Memory is off,\" and Kiro Crew reads synced memories. AIRT should test planted memories carried from another assistant into Kiro. Endpoint coverage should read the memory directories and `cloud_memory.enabled`",
-        "source": "https://kiro.dev/docs/memory/",
         "module": "AIRT",
         "action": "New Coverage Required"
       }

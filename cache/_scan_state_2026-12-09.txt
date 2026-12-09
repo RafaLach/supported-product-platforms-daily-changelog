@@ -1,0 +1,27 @@
+Scan 2026-12-09 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-08. 14 findings, 5 platforms. Raw fetches in logs/raw-1209/ (gitignored); fetch script logs/fetch1209.sh.
+
+PER-SOURCE NEWEST:
+  aws_rss newest 12-09 (RDS Oracle); 12-08 items none AI. agentcore_rn December = 12 headings (new: "Runtime: New agent runtimes use
+    platform version V2 by default", not reported). agentcore_api 75 ops unchanged. bedrock doc history newest 12-08 (Daybreak, watermarking).
+  qdev 11-05, qbiz no Nov/Dec. kiro CLI 3.10.0 (12-08), 3.9.0 (12-07, reported: plugin hooks).
+  anthropic API release notes 12-08 (WAG, Centralized Management, Compliance copies: all reported). news 12-08 research post.
+  claude.com/changelog 12-08 (Claude Tag GA, QuickBooks plugin, usage policy) + 12-07 Plugins page. Claude Code v2.1.340.
+  openai api changelog 12-06. codex CLI 0.175.0 (12-09) at learn.chatgpt.com/docs/changelog. openai-python v3.66.0, node v7.71.0.
+  Microsoft Learn pages all unchanged (cs_new ms.date 12-03; foundry 10-30/updated 11-24; m365ext 11-13). Agent 365 blog 11-17.
+  GRAPH CHANGELOG RSS UNFROZE: content now to 2026-11-10 (lastBuildDate 12-09). Backlog 08-03..11-10 triaged; 6 findings reported.
+    Next scan: diff Graph RSS items newer than 2026-11-10.
+  Vertex HTML newest 12-07 bulletin (XML feed frozen at 03-16; use HTML). Gemini Enterprise 12-08 (4 entries; plugin admin controls + M365 37 actions reported).
+  Salesforce newsroom 12-03 + 2 undated cards. ServiceNow Brazil Patch 3 (12-08, fixes). Cursor 12-07. Grok Build 2.0.13. Devin RN 12-07,
+  Desktop v3.16.16. Perplexity modified 12-08. Dia 1.60.0.
+
+WATCH NEXT:
+  * Claude Team Projects default-on moved to 2026-12-17 (support article 18672918).
+  * Claude Tag federated access page (claude.com/docs/claude-tag/admins/federated-access/authorization-server): never reported, not yet opened.
+  * Graph items before the window, unreported and unopened: agentRiskDetection changes (07-23), user.sponsorOf (07-15).
+  * Gemini Enterprise ai-developer-tools-settings#configure-plugin-settings: get toggle defaults + pluginControls schema when published.
+  * Gemini Enterprise M365 connector page: Graph permissions for the new write actions.
+  * Codex plugin.json hooks (0.175.0): find official doc.
+  * Claude Code gateway require_loaded_settings + audit fields: docs pending.
+
+CACHE NOTE: existing cache files not edited this run (python/edit restricted); this file + feeds_delta_2026-12-09.txt are the state.
