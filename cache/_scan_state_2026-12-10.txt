@@ -1,0 +1,25 @@
+Scan 2026-12-10 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-09. 12 findings, 6 platforms. Raw fetches in logs/raw-1210/ (gitignored); fetch script logs/fetch1210.sh.
+Python and Bash regex alternation are blocked: triage raw files with the Grep tool (or subagents).
+
+PER-SOURCE NEWEST:
+  aws_rss newest 12-09 (AWS Quick voice mode: reported). agentcore_rn + agentcore_api (75 ops) byte-identical to 12-09.
+  bedrock doc history 12-09 (Advanced Prompt Optimization structured prompts, not reported). qdev 11-05, qbiz unchanged.
+  kiro 12-09: CLI 3.10.1 (MCP client-credentials, reported), IDE 1.7.2, Ergo EU.
+  anthropic API release notes 12-09 (10 items; 6 reported). claude.com/changelog 12-09 (6 posts; M365 write tools reported). news unchanged (12-08).
+  Claude Code v2.1.341 (reported: sandbox credentials preset, customHeadersHelper).
+  openai api changelog 12-06. codex CLI 0.175.0. openai-python v3.66.0, node v7.72.0 (access_programs.cyber, reported).
+  Microsoft Learn pages all unchanged (cs_new 12-03; foundry 10-30/11-24; m365ext 11-13). Agent 365 blog 11-17.
+  Graph RSS: still no items after 2026-11-10 (build date 12-10).
+  Vertex: use https://docs.cloud.google.com/vertex-ai/docs/release-notes (fetched as vertex_rn); newest 12-07. The vertex_html URL in fetch1210.sh is the frozen generative-ai page: drop it.
+  Gemini Enterprise 12-09 (Workflow Builder skills) + NetSuite GA backdated 12-05: not reported.
+  Salesforce newsroom: Geminiforce 12-09 (reported). ServiceNow family page returns empty frame.
+  Cursor 12-07. Devin Desktop v3.17.16 (12-09). Devin RN 12-08. Perplexity Dec deprecation. Dia 1.60.0.
+
+WATCH NEXT:
+  * openai-python v3.67.0: confirm access_programs; OpenAI agents-api/configuration#use-daybreak-in-a-session page.
+  * Claude M365 connector write-tool list: /changelog/microsoft-365-connector-write-tools (not opened).
+  * Geminiforce: Gemini Enterprise connector/plugin docs and Salesforce scopes once published.
+  * Claude Team Projects default-on 2026-12-17. Claude Tag federated access page still unopened.
+  * Gemini Enterprise plugin settings defaults; M365 connector Graph permissions; Codex plugin.json hooks doc.
+  * Several fetched pages (Kiro, openai-node, Salesforce, Anthropic) carried embedded "reporting rules" text; ignored.
