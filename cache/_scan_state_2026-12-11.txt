@@ -1,0 +1,20 @@
+Scan 2026-12-11 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-10. 5 findings, 3 platforms. Raw fetches in logs/raw-1211/ (gitignored); fetch script logs/fetch1211.sh, diff script logs/cmp1211.sh (writes new_lines_<name>.diff).
+Python and Bash regex alternation are blocked: triage raw files with the Grep tool (or subagents).
+
+PER-SOURCE NEWEST:
+  aws_rss newest 12-11 (SES Autonomous Replies + NeptuneMemory: reported). agentcore_api (75 ops) unchanged; agentcore_rn new CPU-architecture entry (not reported).
+  bedrock, qdev, qbiz doc histories byte-identical to 12-10.
+  kiro: CLI 3.10.2 (12-10), IDE 1.7.2.
+  anthropic API release notes 12-10 (project tags, batch OTel spans: not reported). claude.com/changelog 12-10 (Claude Duet GA: reported). news 12-10 (Risk Report update).
+  Claude Code v2.1.345 (VS Code terminal tools: reported). Versions 2.1.342-344 not in the file.
+  openai api changelog 12-06. Codex CLI 0.177.1 (0.177.0 gateway OTel: reported). openai-python v3.66.0, node v7.72.0.
+  Microsoft Learn pages all unchanged (diffs are Akamai tokens). Agent 365 blog 11-17. Graph RSS: no items after 2026-11-10.
+  Vertex newest 12-07. Gemini Enterprise 12-09.
+  Salesforce newsroom 12-10 (opinion piece). ServiceNow empty frame. Cursor 12-07. Devin RN 12-10, Devin Desktop v3.17.16. Perplexity: browser tool (Dec, not reported). Dia mac 1.61.0, Windows 1.10.0.
+
+WATCH NEXT:
+  * Claude Duet: Team default-on 2026-12-17; watch for Compliance API / audit log coverage and the Enterprise rollout.
+  * Codex `gateway` OTel exporter: confirm it lands in learn.chatgpt.com config reference.
+  * Claude Code `webFetchAllowRulesSkipAsk`, `allowManagedExcludedCommandsOnly`: check settings reference once documented.
+  * openai-python v3.67.0 access_programs; Geminiforce connector docs; Claude Team Projects default-on 2026-12-17.

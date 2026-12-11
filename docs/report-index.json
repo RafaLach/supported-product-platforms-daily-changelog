@@ -1,5 +1,80 @@
 [
   {
+    "date": "2026-12-11",
+    "scan_time": "2026-12-11 08:24",
+    "file": "report-2026-12-11.md",
+    "platforms": [
+      {
+        "name": "Claude Enterprise (Anthropic)",
+        "status": "changed",
+        "details": [
+          "**Claude Duet is out of research preview (2026-12-10) and turns on for Team organizations by default on 2026-12-17.** Source: https://claude.com/changelog/claude-duet-out-of-research-preview",
+          "**Claude Code v2.1.345: VS Code extension tools read integrated-terminal commands with their output and list open editor tabs.** Source: https://code.claude.com/docs/en/vs-code-guide"
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "Amazon Bedrock AgentCore / AWS",
+        "status": "changed",
+        "details": [
+          "**Amazon SES Autonomous Replies (2026-12-10): inbound email is answered by an AgentCore harness, AgentCore Runtime agent or Lambda function.** Source: https://docs.aws.amazon.com/ses/latest/dg/autonomous-replies-how-it-works.html",
+          "**AWS NeptuneMemory (2026-12-10): open-source shared graph memory MCP server and hooks for Kiro CLI, Claude Code, Codex and Cursor.** Source: https://github.com/aws/neptune-memory"
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "ChatGPT Enterprise (OpenAI)",
+        "status": "changed",
+        "details": [
+          "**Codex CLI 0.177.0 (2026-12-11): OpenTelemetry export through the managed inference gateway with the saved gateway login.** Source: https://github.com/openai/codex/pull/66513"
+        ],
+        "tier": "primary"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "HIGH",
+        "title": "Claude Duet: a proactive agent that turns on by default for Team organizations on 2026-12-17",
+        "description": "Duet \"checks connected tools like your email and calendar and picks up tasks\" without being asked. It is open to Pro, Max, Ultra and Team (iOS, Android, Mac, web at claude.ai/duet); not in the EEA, UK or Switzerland; Enterprise is private beta on request. \"If an owner doesn't make a selection, Claude Duet turns on for your organization on December 17.\" Orgs with network egress off or trusted devices on are not switched on automatically. Admin control: Organization settings > Products > Claude Duet (\"Enable now\" / \"Keep disabled\"); owners also choose whether Duet can work with each user's own chats. It uses the same connectors as Claude chat (Gmail, Google Calendar, Google Drive, Slack, QuickBooks, HubSpot, Docusign, Calendly; \"Switching an app off in one place switches it off in both\"), \"checks your connected apps every few hours\", runs on \"its own computer in the cloud\" and uses \"its own browser in the cloud\" for sites without a connector. It \"may make small changes without asking\" and \"won't always ask first, for example when it runs a task you've scheduled\"; standing approvals live in Settings > Rules. US purchases go through Link or Shop Pay with one-time merchant-limited cards. The Mac app (macOS 26.5+) has computer use \"beta and off by default\"; once allowed it \"can do anything the apps you allow can do, including changing or deleting files anywhere on your computer\", and reads added folders \"even while the Mac is locked\". MDM domain `com.anthropic.aibo.macOS`, keys `forceLoginOrgUUID`, `disableMultiAccount`, `disableAutoUpdates`, `computerUseEnabled`. Visibility gap: \"Chats aren't in the Compliance API yet\", and hooks can't restrict computer use or folders. AISPM must record per-org Duet state (on, off, default-on pending) with the connectors and Rules it inherits; AIDR has no activity feed for it yet; endpoint scans should detect the Mac app and its MDM keys",
+        "source": "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "HIGH",
+        "title": "Amazon SES Autonomous Replies: internet email becomes a trigger for AgentCore agents",
+        "description": "SES passes inbound email (replies to mail sent with SES, or new mail to an address on the customer's domain) to a \"reply engine\": an AgentCore harness, an AgentCore Runtime agent or a Lambda function, and sends the engine's answer back in the thread. New entities: a configuration set with `TrackingOptions.MessageThreading` (`ReplyRuleSetArn`) and a Mail Manager rule set with a `Reply` action (`Engine.AgentCoreRuntime.AgentRuntimeArn`, `FromEmailAddress`, `RoleArn`, `ActionFailurePolicy`), plus optional ingress endpoint, traffic policy and conversation archive (default retention 6 months). The console wizard creates \"An open (unauthenticated) ingress endpoint\" and a traffic policy with \"Default action `ALLOW` and no policy statements, so the endpoint accepts all email for the domain\". The engine receives \"the full Multipurpose Internet Mail Extensions (MIME) content of the message, up to 4.5 MB\" plus up to five earlier replies; AWS says \"Treat `content` and each `previousReplies` body as untrusted input\". \"An AgentCore harness can call tools first\", and one session is reused per recipient thread. Replies can carry up to five attachments (pdf, txt, csv, png, jpeg); 30 turns per sender per conversation. SES answers only DKIM- or SPF-aligned senders; there is no built-in human approval step. Any outside sender can now put a prompt in front of a tool-calling agent. AIDR must inspect inbound MIME and outbound replies and attachments (an email exfiltration path); AISPM should inventory reply rules, their engine ARNs, and open ingress endpoints with allow-all traffic policies",
+        "source": "https://docs.aws.amazon.com/ses/latest/dg/autonomous-replies-how-it-works.html",
+        "module": "AIDR",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Claude Code VS Code extension reads integrated-terminal output into the model",
+        "description": "New tools `mcp__claude-vscode__getTerminalCommands` (\"Recent commands started in a workspace folder, in terminals that are still open, with their exit codes and the end of their output\") and `mcp__claude-vscode__getOpenEditors` (open file paths, visible lines, unsaved changes). In Manual or Accept edits mode \"Claude asks by default\"; in \"Auto, Plan, or Bypass permissions: Claude might not ask\", and Auto is the default starting mode. \"`Read` rules, hooks on the `Read` tool, and the sandbox don't filter terminal text\"; the extension \"masks likely secrets in the output Claude looks up but can miss some\". Only `ask`/`deny` rules on these tool names control them. This bypasses the sandbox credential hiding reported 2026-12-10. Endpoint posture should flag VS Code installs in auto mode with no `ask`/`deny` rule for `getTerminalCommands`; AIDR should treat its calls as sensitive-content egress",
+        "source": "https://code.claude.com/docs/en/vs-code-guide#let-claude-read-your-terminal-commands-and-open-tabs",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "AWS NeptuneMemory: one writable memory graph injected into every teammate's coding agent",
+        "description": "AWS-published open-source MCP server plus hooks for Kiro CLI, Claude Code, Codex and Cursor. \"Every turn is captured and the current project's rules are added to each prompt\"; \"Several people and several agents can share the same memory\" in a Neptune Analytics graph. Setup \"registers hooks for automatic episodic memory capture\", writes `<project>/.mcp.json`, `<project>/.claude/agents/`, `<project>/.kiro/agents/NeptuneMemory*.json` and `<project>/.kiro/steering/neptune-memory/`, sets Kiro CLI `memory.mode` to `disabled` when unset, and keeps local episodes and audit logs as JSONL in `~/.local/share/neptune-memory/`. MCP tools include `ConstraintAdd`, `ProcedureCreate`, `DecisionRecord`, `GraphQuery`. Needs access to Neptune Analytics, Bedrock, S3 and S3 Vectors; the local web UI has \"No authentication\". A poisoned constraint or procedure reaches every connected teammate's prompts. Endpoint scans should detect the MCP server, hooks and steering files and the silent Kiro setting change; AISPM should treat the shared graph as an agent memory store",
+        "source": "https://github.com/aws/neptune-memory",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Codex CLI can export its OpenTelemetry data to the company inference gateway",
+        "description": "Codex CLI 0.177.0: \"Export OpenTelemetry signals through your managed gateway using existing credentials.\" `otel.exporter`, `otel.metrics_exporter` and `otel.trace_exporter` accept `\"gateway\"`, which sends signals over OTLP/HTTP with the saved gateway OAuth session (`model_providers.<id>.gateway_oauth`), \"even when another provider handles inference\". Content depends on existing flags: `otel.log_user_prompt` (raw prompts), `otel.log_agent_responses` (main and subagent responses), `otel.log_guardian_assessments` (automatic approval reviews), `otel.tool_result.max_bytes` (default 2048); project-local `.codex/config.toml` cannot set `otel`. The org's gateway becomes a collection point for Codex prompts, responses and tool results, usable by AIDR; endpoint inventory should record each install's telemetry destination and content flags. The `gateway` value is documented only in the pull request; the config reference still lists `none | otlp-http | otlp-grpc`",
+        "source": "https://github.com/openai/codex/pull/66513",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10",
     "scan_time": "2026-12-10 08:28",
     "file": "report-2026-12-10.md",
@@ -524,66 +599,6 @@
         "severity": "HIGH",
         "title": "Salesforce Agent Identity gives agents their own identity with scoped access, and Agent Memory serves Claude, ChatGPT, Copilot and Gemini over MCP",
         "description": "\"Agent Identity gives AI agents their own distinct identity, with Scoped Access to define what each agent can access and do on behalf of an employee.\" \"Agents working on behalf of employees never exceed the permissions of the people they represent.\" Agent Identity and Scoped Access, with Headless Toolkit for third-party agents acting for one employee, is GA December 8; Headless Toolkit for agents acting for the organization is \"expected in early 2027.\" Agent Memory, built on Data 360 with a knowledge graph, \"supports AI assistants including Claude, ChatGPT, Copilot, and Gemini, through APIs, SDKs, and MCP\" and is GA now, with Intelligent Context, Salesforce Catalog and Context Assembly. Not stated: whether an agent identity is a user record, connected app or license, how third-party agents authenticate, and the MCP server name. No developer doc was found.",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-03",
-    "scan_time": "2026-12-03 10:27",
-    "file": "report-2026-12-03.md",
-    "platforms": [
-      {
-        "name": "Claude Enterprise (Anthropic)",
-        "status": "changed",
-        "details": [
-          "**Claude Code PR Steward, public beta on Team and Enterprise (launch date not stated; docs live 2026-12-03).** An agent that pushes commits to a team's open GitHub pull requests as the Claude GitHub App. Source: https://code.claude.com/docs/en/pr-steward",
-          "Context, not reported separately: Claude Code v2.1.335 lets cloud sessions load plugins and mods from a repository's `.claude/skills` (mods are unsandboxed code; the docs do not say whether `allowManagedModsOnly` applies in cloud sessions). `claude mcp add --web` adds a remote MCP server as a claude.ai connector from the terminal; on Team and Enterprise it only accepts org connectors or directory listings. With \"Allow local MCP servers\" off in the Enterprise Admin Console, Claude Code now stops local MCP servers unless allowlisted. New `Interrupt` hook event. Computer use approvals now expire after 2 hours idle and always after 24 hours."
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "AWS cross-service (re:Invent day 3)",
-        "status": "changed",
-        "details": [
-          "**AWS Ops Agent (renamed from AWS DevOps Agent on 2026-12-02) adds constellations and directed mitigation plans.** Source: https://docs.aws.amazon.com/devopsagent/latest/userguide/configuring-integrations-and-knowledge-agent-space-constellations-index.html",
-          "Context, not reported separately: AWS AI Factories now serve Claude and OpenAI models through Amazon Bedrock in customers' own data centers (API, guardrail and CloudTrail behavior not stated). Ops Agent code change risk analysis GA, Ops Agent for networking (preview), Ops Agent for FinOps across an Organization (preview), Aurora PostgreSQL branching managed through the AWS MCP Server (preview)."
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Salesforce",
-        "status": "changed",
-        "details": [
-          "**ChatGPTforce: Salesforce in ChatGPT runs on a new Salesforce MCP server, and OpenAI dots act on Salesforce data around the clock (2026-12-02, \"Available now\").** Source: https://www.salesforce.com/news/press-releases/2026/12/02/chatgptforce-announcement/",
-          "Context, not reported separately: Salesforce says the Slack Code API \"is now generally available, allowing any company to plug its own custom agents into Slack Code\" (the Slack product page still says \"Soon these APIs open to the broader developer community\"). The AI Control Plane, a Salesforce agent discovery and governance layer that covers third-party AI, has no GA date (\"planned to begin rolling out in early fiscal FY28\")."
-        ],
-        "tier": "primary"
-      }
-    ],
-    "findings": [
-      {
-        "severity": "HIGH",
-        "title": "Claude Code PR Steward pushes commits to pull requests unattended as the Claude GitHub App",
-        "description": "\"PR Steward is an agent that works on your team's open GitHub pull requests. It pushes commits to address review feedback, and attempts to fix failing checks and resolve merge conflicts.\" Public beta on Team and Enterprise; an Owner turns it on under **Organization settings > Claude Ship** and can enable it in \"up to 256 repositories.\" Per-repo modes: Manual (`@claude steward`), On, On (including drafts), Off. In On mode \"it starts when you open a pull request, reopen one, or mark a draft as ready for review.\"",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "AWS Ops Agent links Agent Spaces across AWS Organizations and makes approved changes to AWS resources with an elevated role",
-        "description": "AWS DevOps Agent was renamed AWS Ops Agent on 2026-12-02 (\"The API, CLI, SDKs, IAM actions, and managed policy names\" are unchanged, still `aidevops:*`). The agent itself has never appeared in this report; it was only named as an Agent Registry auto-detect source (`AWS::DevOpsAgent::AgentSpace`) on 12-02.",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "ChatGPTforce connects ChatGPT to Salesforce through a new Salesforce MCP server, and OpenAI dots work on Salesforce data unattended",
-        "description": "\"The plugin uses Salesforce's new MCP server to connect to ChatGPT and includes skills for sales, marketing, and revenue operations.\" The enhanced Salesforce in ChatGPT plugin is \"Available now\" and writes: \"update opportunities just by talking to ChatGPT,\" \"build or revise quotes, route them for approval.\" OpenAI's dots \"carry that work past the conversation\" and \"can work 24/7 with live context from Salesforce.\" Access runs \"with existing Salesforce permissions and approvals built in\"; the auth model, the server's name and its action list are not stated. \"MuleSoft MCP Bridge for ChatGPT. Available now. Businesses are able to turn their existing APIs into governed MCP connections that can connect with ChatGPT.\"",
         "source": "",
         "module": "AISPM",
         "action": "New Coverage Required"
