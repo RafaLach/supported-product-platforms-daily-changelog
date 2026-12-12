@@ -1,5 +1,73 @@
 [
   {
+    "date": "2026-12-12",
+    "scan_time": "2026-12-12 08:24",
+    "file": "report-2026-12-12.md",
+    "platforms": [
+      {
+        "name": "ChatGPT Enterprise (OpenAI)",
+        "status": "changed",
+        "details": [
+          "**Persistent reasoning (beta, 2026-12-11): GPT-6.3 Astra uses tools for up to 24 hours per turn with a new hosted `clock` tool.** Source: https://developers.openai.com/api/docs/guides/persistent-reasoning",
+          "**Video understanding tool `video_read` and direct audio input in the Responses API (2026-12-11).** Source: https://developers.openai.com/api/docs/guides/tools-video-understanding",
+          "**Text watermarking settings in the Admin API, with per-project overrides (2026-12-11).** Source: https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/text_watermarking/methods/update/",
+          "**Codex app: admins can block local Codex sessions (`allow_local`); browser downloads can be allowed per site across all chats.** Source: https://learn.chatgpt.com/codex/enterprise/managed-configuration"
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "Amazon Q / Kiro (AWS)",
+        "status": "changed",
+        "details": [
+          "**Kiro Crew 0.15.0 (2026-12-11): Crew API event streams and owner approval endpoints; browser sign-ins saved to the Secrets store by default.** Source: https://kiro.dev/changelog/crew/0-15/"
+        ],
+        "tier": "primary"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "HIGH",
+        "title": "OpenAI persistent reasoning: one agent turn can run tools unattended for 24 hours",
+        "description": "Beta in the Responses API for GPT-6.3 Astra: \"Give GPT-6.3 Astra a goal and up to 24 hours per turn to use tools, check its work, and try another approach.\" Turned on with `reasoning.experimental.persistent.deadline: \"24h\"` (the only value) plus a new hosted `{\"type\":\"clock\"}` tool. New item types: `clock_call` / `clock_call_output` (no client result), `reasoning_deadline` (reason `activated`, `turn_start`, `updated`) and `current_time_reminder`. The window renews: a `configuration_update` resets the deadline, and a WebSocket steer (`response.steer`) that arrives after the turn ends \"starts a new 24-hour turn\". On expiry the response ends `incomplete` with `reasoning_deadline_exceeded`. Not supported with the Conversations API, `truncation` or multi-agent; the guide says nothing about cancellation, approvals or MCP. Codex CLI 0.177.3 hides the option on Bedrock and Vertex AI. AIDR needs to track long-running turns (clock items, deadline events) as a distinct activity type, since a single prompt-injected turn can keep calling tools for a day; AISPM should flag apps that enable `persistent.deadline`",
+        "source": "https://developers.openai.com/api/docs/guides/persistent-reasoning",
+        "module": "AIDR",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "OpenAI `video_read` tool and audio input: new media ingestion paths into agents",
+        "description": "`video_read` lets GPT-6.3 Astra \"choose which parts of a video to inspect. It can revisit a segment to sample more frames or listen to the audio.\" Two modes: `execution: \"server\"` (upload to the Files API with `purpose: user_data`, pass an `input_video_reference`; \"Hosted video processing uses a temporary copy of the uploaded video. With Zero Data Retention enabled, OpenAI deletes this copy after each read\") and `execution: \"client\"` (the app serves frames and audio for a `video_id`, so \"the original file stays in your storage\"). Background mode requires `store: false`. Separately, Responses accepts `input_audio` items (Files API `file_id` or base64 `audio_url`; 20 minutes per recording, 100 MiB per file), and the launch post says audio and video also reach the Agents API. Spoken or on-screen instructions in a video or recording become a new indirect prompt injection vector; AIDR should record video and audio inputs and the files they reference",
+        "source": "https://developers.openai.com/api/docs/guides/tools-video-understanding",
+        "module": "AIDR",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "OpenAI text watermarking settings: one project override can switch watermarking off",
+        "description": "New Admin API resources `POST /v1/organization/text_watermarking` (`enabled_model_ids`, up to 100; \"An empty list disables watermarking\") and `POST /v1/organization/projects/{project_id}/text_watermarking` (`source`: `organization_default` or `project_override`; \"A model list without source also creates an override\"; `{}` reads without changing). \"Projects inherit the organization default unless you set a project override.\" Organizations without access get 403 `text_watermarking_unavailable`. AISPM should read the org default and each project's override and flag projects that drop watermarking below the org setting",
+        "source": "https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/projects/subresources/text_watermarking/methods/update/",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Codex app: `allow_local` policy and site-wide download approvals",
+        "description": "Codex app 26.1204 (2026-12-08): \"Admins can block local Codex sessions on a managed device.\" `allow_local = false` at the top of `requirements.toml` \"blocks sessions on the device that loads the policy, including sessions that would run commands on another computer\"; `[features] pets` / `pets_creation` also added. Codex app 26.1201 (2026-12-04): \"When approving a browser download, choose Allow for this site to allow future downloads from that site in all chats. If you choose to allow downloads from all sites, the app asks you to confirm.\" Admins can pin this with `browser_use.origins.\"<origin>\".downloads = \"allow\" | \"deny\"`. One user click now approves downloads for every later chat. Endpoint posture should read `allow_local` and the per-origin download policy from managed configuration and flag devices where downloads are allowed for all sites. Both entries were added to the changelog late (dated before the last scan)",
+        "source": "https://learn.chatgpt.com/codex/enterprise/managed-configuration",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Kiro Crew 0.15.0: owner-level event stream and remote approval API",
+        "description": "New Crew API endpoints: `GET /v1/crew/events` for the whole instance (`conversation.created/deleted`, `grant.revoked`) and per conversation (`turn.started`, `message.created`, `turn.completed`, `approval.requested`, `approval.decided`; ids only, resumable with `Last-Event-ID`); `GET /v1/crew/owner/approvals` lists \"every approval on the gateway, including dashboard chats and scheduled jobs\", decided with `POST /v1/crew/owner/approvals/{id}/decision` (unanswered approvals expire after 600 s); app grants are paused, narrowed or revoked with `PATCH`/`DELETE /v1/crew/owner/grants/{id}`; turns cancelled with `POST /v1/responses/{id}/cancel`. \"The bearer credential acts as the machine owner\" (20 h default lifetime), and nothing verifies app names or `client_id`. App manifest permissions are \"Advisory today, not fully enforced\"; only `permissions.api` is enforced. New default: \"When the agent's browser asks you to sign in to a site, Save to Secrets store is ticked by default.\" Hardening in the same release: project-checkout agent files that declare MCP servers or hooks no longer start a session on Kiro CLI, and agents can no longer write to the Kiro hooks folder. The event stream is a usable AIDR feed for Crew turns and approvals; AISPM/endpoint should inventory app grants and holders of the owner bearer credential, and treat the Secrets store as a credential store the agent fills",
+        "source": "https://kiro.dev/docs/crew/api/",
+        "module": "AIDR",
+        "action": "New Coverage Required"
+      }
+    ]
+  },
+  {
     "date": "2026-12-11",
     "scan_time": "2026-12-11 08:24",
     "file": "report-2026-12-11.md",
@@ -522,83 +590,6 @@
         "severity": "MEDIUM",
         "title": "OpenAI Agents API memory stores and history stores persist agent notes and past conversations across sessions",
         "description": "New beta resources `POST/GET /agents/memory_stores` (with `notes`: create, retrieve, update, list, delete) and `/agents/history_stores` (create, retrieve, update, list, delete, plus `sessions` list). Agents attach them as tools: `{ \"type\": \"memory\", \"store_id\": ... }` and `{ \"type\": \"history\", \"store_id\": ... }`; omitting `store_id` creates a new store at session start. A memory store holds \"editable text notes, each with a path and a revision\" that \"both the agent and your application can edit\"; a history store holds \"conversations from the sessions attached to the store.\" No per-user access control or retention period is documented; memory stores have no delete method in the SDK. The Agents API \"does not support Zero Data Retention (ZDR)\" and is US data residency only.",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-04",
-    "scan_time": "2026-12-04 08:22",
-    "file": "report-2026-12-04.md",
-    "platforms": [
-      {
-        "name": "Microsoft Copilot Studio",
-        "status": "changed",
-        "details": [
-          "**Apps: build an app by describing it in natural language (GA per what's new; doc 2026-11-17).** Source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/apps-experience/apps-overview",
-          "**Task agents: Copilot-harness agents delegate work to helpers that share the parent's tools and files (early release environments; doc 2026-11-11).** Source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/task-agents-overview",
-          "**Sharing control for agents with embedded maker credentials (doc 2026-11-03).** Source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/configure-sharing-agents-embedded-maker-credentials",
-          "Context, not reported separately: success criteria for inline workflow agents (preview), an AI grader of run records."
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Claude Enterprise (Anthropic)",
-        "status": "changed",
-        "details": [
-          "**Terraform provider, beta (2026-12-03).** Manages workspaces, service accounts, federation, compliance settings and Managed Agents resources as code. Source: https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform",
-          "Context, not reported separately: Claude Code v2.1.336 lets the Enterprise Admin Console push hooks and a status line (both are shell commands that run on the developer's machine), adds a base URL for Bedrock, Mantle, Google Cloud Agent Platform and Foundry connections, adds identity-provider sign-in for a Bedrock proxy, and adds the `allowedAdminConsoleOrgUUIDs` managed setting. The console itself was reported on 2026-12-02. Claude apps (2026-12-02): owners can restrict or block mobile app access; Microsoft Purview sensitivity-label blocking is GA (\"on a best-effort basis\"); Claude Science (reported 2026-07-03) moves inside Claude."
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Salesforce",
-        "status": "changed",
-        "details": [
-          "**Agent Identity and Scoped Access with Headless Toolkit (GA 2026-12-08), and Agent Memory for Claude, ChatGPT, Copilot and Gemini over APIs, SDKs and MCP (GA now).** Announced 2026-12-03. Source: https://www.salesforce.com/news/stories/agent-identity-business-context/"
-        ],
-        "tier": "primary"
-      }
-    ],
-    "findings": [
-      {
-        "severity": "HIGH",
-        "title": "Copilot Studio apps: makers build and share apps by prompt, in their personal environment by default",
-        "description": "\"Describe your business need in plain language. The agent generates a working app that includes a data model, logic, and user interface.\" \"By default, Copilot Studio creates your app in your personal environment.\" Apps connect to \"approved data sources\" such as a SharePoint list or Dataverse table and run as the signed-in user; users \"might need to create or consent to a connection at runtime.\" Sharing goes to \"specific people, a Microsoft 365 or security group, or an environment-permitted link.\" Microsoft says Copilot Studio \"provides app inventory and policy information to administrators.\" The docs do not say where the app's data model is stored and do not mention Purview or Dataverse audit.",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Copilot Studio task agents: unnamed helper agents run with the parent agent's tools and write to its shared files",
-        "description": "\"A task agent is a helper that your agent uses to complete a focused assignment.\" \"Task agents have access to the parent agent's tools and shared workspace, subject to the same permissions.\" \"Changes a task agent makes to a shared file are visible to the parent and other task agents.\" A task agent can use a different model than its parent. \"You don't need to create and publish a separate connected agent for each assignment,\" so no separate agent record is described. The only trace is \"a **Task** node for the delegated assignment\" in the activity trace. Requires the Microsoft Copilot harness; early release environments only.",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Copilot Studio environment setting for sharing agents that use embedded maker credentials",
-        "description": "An agent can use \"a connection that authenticates with the credentials of the person who created or configured the agent,\" so \"another user might cause an action to run with the maker's access instead of their own.\" The new environment setting in the Power Platform admin center has two modes: \"All sharing allowed\" (warns makers) and \"Safe sharing enforced\" (blocks new share and publish paths). It \"doesn't retroactively unshare or disable existing agents\" and \"doesn't block an agent while the agent is running.\" The default mode is not stated. Dependencies count: an agent that calls a flow or another agent with a nonshareable connection is also unsafe.",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Anthropic Terraform provider puts Claude org and Managed Agents configuration in Terraform state, including system prompts and memory content in plain text",
-        "description": "Beta, registry source `anthropics/anthropic`. Resource types include `anthropic_service_account`, `anthropic_federation_issuer`, `anthropic_federation_rule`, `anthropic_external_key`, `anthropic_compliance_settings`, `anthropic_beta_agent`, `anthropic_beta_environment`, `anthropic_beta_vault`, `anthropic_beta_vault_credential`, `anthropic_beta_memory_store`, `anthropic_beta_memory`, `anthropic_beta_deployment`, and on Bedrock `anthropic_beta_bedrock_agent` and memory stores. \"Terraform stores everything you configure in plain text in its state,\" including \"agent system prompts, custom tool schemas, memory content, and skill files written as `content`.\" Vault credential secrets are write-only (`token_wo`, `secret_value_wo`) and stay out of state. Pipelines authenticate through Workload Identity Federation. Deletion protection defaults to `true`.",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "Salesforce Agent Identity gives agents their own identity with scoped access, and Agent Memory serves Claude, ChatGPT, Copilot and Gemini over MCP",
-        "description": "\"Agent Identity gives AI agents their own distinct identity, with Scoped Access to define what each agent can access and do on behalf of an employee.\" \"Agents working on behalf of employees never exceed the permissions of the people they represent.\" Agent Identity and Scoped Access, with Headless Toolkit for third-party agents acting for one employee, is GA December 8; Headless Toolkit for agents acting for the organization is \"expected in early 2027.\" Agent Memory, built on Data 360 with a knowledge graph, \"supports AI assistants including Claude, ChatGPT, Copilot, and Gemini, through APIs, SDKs, and MCP\" and is GA now, with Intelligent Context, Salesforce Catalog and Context Assembly. Not stated: whether an agent identity is a user record, connected app or license, how third-party agents authenticate, and the MCP server name. No developer doc was found.",
         "source": "",
         "module": "AISPM",
         "action": "New Coverage Required"

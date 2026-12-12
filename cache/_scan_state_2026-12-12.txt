@@ -1,0 +1,19 @@
+Scan 2026-12-12 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-11. 5 findings, 2 platforms. Raw fetches in logs/raw-1212/ (gitignored); fetch script logs/fetch1212.sh, diff script logs/cmp1212.sh (writes new_lines_<name>.diff).
+Python, sed, shell variables and Bash regex alternation are blocked: triage raw files with the Grep tool (-o with bounded patterns) or subagents.
+
+PER-SOURCE NEWEST:
+  aws_rss newest 12-12 (GPT-6.3 Astra on Bedrock, S3 Vectors access logging: not reported). agentcore_api, agentcore_rn, qdev, qbiz unchanged. bedrock doc history 12-11 (600 PDF pages, Grok watermark, guardrails enforcement fix).
+  kiro: Crew 0.15.0 (12-11, reported), IDE 1.7.25 (12-11), CLI 3.10.2.
+  anthropic API release notes 12-11 (Compliance API project delete). claude.com/changelog 12-11 (Dispatch retired, status page uptime). news 12-10.
+  Claude Code v2.1.346 (not reported).
+  openai api changelog 12-11 (Astra, persistent reasoning, video_read, healthcare, watermarking: reported). Codex CLI 0.177.3; Codex app 26.1209; changelog back-fills older entries. openai-python v3.68.0, node v7.74.0 (agent session expires_after).
+  Microsoft Learn pages unchanged (Akamai tokens only). Agent 365 blog 11-17. Graph RSS: no items after 2026-11-10.
+  Vertex newest 12-07. Gemini Enterprise 12-09 (543 entries).
+  Salesforce newsroom 12-11 (RISFest). ServiceNow empty frame. Cursor unchanged. Devin RN 12-10, Devin Desktop v3.17.16. Perplexity: GPT-6.3 Astra / GPT-5 removal. Dia mac 1.61.0, Windows 1.10.0.
+
+WATCH NEXT:
+  * OpenAI Agents API session `expires_after`: wait for changelog/guide entry and HTTP paths.
+  * Persistent reasoning guide: watch for approvals, cancellation, MCP and retention text.
+  * Claude Duet: Team default-on 2026-12-17; Compliance API / audit log coverage. Claude Team Projects default-on 2026-12-17.
+  * Codex `gateway` OTel exporter in config reference; Claude Code `webFetchAllowRulesSkipAsk`, `allowManagedExcludedCommandsOnly` in settings reference.
