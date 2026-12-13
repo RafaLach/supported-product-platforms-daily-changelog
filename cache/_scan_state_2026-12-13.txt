@@ -1,0 +1,24 @@
+Scan 2026-12-13 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-12. 0 findings, 0 platforms (Sunday scan; only the Codex changelog changed). Raw fetches in logs/raw-1213/ (gitignored); fetch script logs/fetch1213.sh, diff script logs/cmp1213.sh (writes new_lines_<name>.diff).
+Python, sed, shell variables, pipes and `;` chains outside a script are blocked: put logic in a script and run `bash script.sh`. Helpers written today in logs/:
+  triage1213.sh text <name>          new visible-text lines vs yesterday (tags stripped) — far less noise than new_lines_*.diff
+  triage1213.sh pat <name> <regex>   regex matches added/removed vs yesterday (versions, dates, links)
+  pos1213.sh <name> <regex>          byte offsets of matches; slice1213.sh <name> <start> <len> prints that range as text
+  doc1213.sh <name> <url> <regex> <ctx<=250>   fetch a doc page, strip tags, grep
+  Copy them to the new date and change raw-1213/raw-1212.
+
+PER-SOURCE NEWEST:
+  aws_rss newest 12-12 (build date only). agentcore_api, agentcore_rn, bedrock_hist, qdev, qbiz byte-identical. kiro byte-identical (Crew 0.15.0, IDE 1.7.25, CLI 3.10.2).
+  anthropic API release notes 12-11, claude.com/changelog 12-11, news 12-10 ("December 13" is a bare date label). Claude Code v2.1.346 byte-identical.
+  openai api changelog 12-11 (healthcare entry gained an "Eligible customers" link). openai-python v3.68.0, node v7.74.0.
+  Codex CLI 0.177.4 (12-12, no notes; GitHub alphas at 0.178.0-alpha.5). Codex changelog back-filled 0.153.0-0.153.4 (09-03/04): not reported. Codex app 26.1209.
+  Microsoft Learn pages unchanged (Akamai tokens only). Agent 365 blog 11-17 (CSS noise). Graph RSS: no items after 2026-11-10.
+  Vertex newest 12-07 ("Last updated 2026-12-13" stamp only). Gemini Enterprise 12-09.
+  Salesforce newsroom link list unchanged (29). ServiceNow empty frame. Cursor unchanged. Devin RN and Devin Desktop version/date lists unchanged. Perplexity entry ids unchanged (123). Dia byte-identical.
+
+WATCH NEXT (carried from 12-12, none moved):
+  * OpenAI Agents API session `expires_after`: wait for changelog/guide entry and HTTP paths.
+  * Persistent reasoning guide: watch for approvals, cancellation, MCP and retention text.
+  * Claude Duet: Team default-on 2026-12-17; Compliance API / audit log coverage. Claude Team Projects default-on 2026-12-17.
+  * Codex `gateway` OTel exporter in config reference; Claude Code `webFetchAllowRulesSkipAsk`, `allowManagedExcludedCommandsOnly` in settings reference.
+  * Codex CLI 0.178.0 (5 alphas since 12-10) — expect a stable release with notes.
