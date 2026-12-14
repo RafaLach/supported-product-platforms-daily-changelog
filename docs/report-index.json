@@ -1,5 +1,39 @@
 [
   {
+    "date": "2026-12-14",
+    "scan_time": "2026-12-14 08:32",
+    "file": "report-2026-12-14.md",
+    "platforms": [
+      {
+        "name": "Claude Enterprise (Anthropic)",
+        "status": "changed",
+        "details": [
+          "**Live artifacts in Claude Desktop (Chat and Cowork)**: interactive pages that Claude saves on the user's computer. They open from the Artifacts view, call the user's connectors and can ask Claude. New admin keys: `liveArtifactsEnabled` (since 18.57950.0; off stops Claude making or changing them and stops existing ones from opening), `artifactsConnectorsEnabled` and `artifactsClaudeEnabled` (since 19.9903.0). Cowork replaced live artifacts with standard artifacts on 2026-08-19, but live artifacts made before that date still work, and organizations with customer-managed keys, zero data retention or HIPAA-ready configuration still get live artifacts. Source: https://claude.com/docs/third-party/claude-desktop/configuration#liveartifactsenabled",
+          "**Lock \"Always allow\" for MCP write tools**: new admin key `mcpWriteToolsAlwaysAllowEnabled` (since 19.9903.0). When off, people cannot choose \"Always allow\" for MCP tools not marked read-only, and approvals already saved for those tools stop applying. Scheduled tasks keep their approvals. It does nothing while `mcpPersistentAlwaysAllowEnabled` (default true) is off. Source: https://claude.com/docs/third-party/claude-desktop/configuration#mcpwritetoolsalwaysallowenabled"
+        ],
+        "tier": "primary"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "MEDIUM",
+        "title": "Claude Desktop live artifacts: local interactive pages that call connectors and Claude",
+        "description": "Live artifacts are saved on the user's computer, open from the Artifacts view, and call connectors and Claude. They ask at each connector call only when persistent approvals (`mcpPersistentAlwaysAllowEnabled`) are off. They can be shared by link with anyone in the organization, and a shared artifact runs with the viewer's connectors and data, not the author's; the help article warns to open shared artifacts only from people you trust. That makes a shared live artifact a path for one user's page to act through a colleague's connectors. Three admin keys govern them: `liveArtifactsEnabled`, `artifactsConnectorsEnabled` (when off, each connector call fails) and `artifactsClaudeEnabled`. ENDPOINT should inventory live artifacts per device as a local entity that holds connector access, and read the three keys from the managed configuration (MDM profile, local config file or Enterprise Admin Console). Posture gap: live artifacts made in Cowork before 2026-08-19 still run, and CMEK, zero data retention and HIPAA-ready organizations still create new ones",
+        "source": "https://support.claude.com/en/articles/14729249-use-live-artifacts-in-claude-cowork",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Claude Desktop \"Always allow\" for MCP write tools is now an admin setting",
+        "description": "`mcpWriteToolsAlwaysAllowEnabled` lets admins stop people from saving \"Always allow\" for MCP tools that are not marked read-only, in Chat and Cowork. Turning it off also voids approvals already saved for those tools, but scheduled tasks keep theirs. It works only while `mcpPersistentAlwaysAllowEnabled` (default true) is on. AISPM should read both keys and flag deployments where write tools can be approved permanently, and flag scheduled tasks that still hold write-tool approvals after the lock",
+        "source": "https://claude.com/docs/third-party/claude-desktop/configuration#mcpwritetoolsalwaysallowenabled",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      }
+    ]
+  },
+  {
     "date": "2026-12-13",
     "scan_time": "2026-12-13 08:53",
     "file": "report-2026-12-13.md",
@@ -552,12 +586,5 @@
         "action": "New Coverage Required"
       }
     ]
-  },
-  {
-    "date": "2026-12-06",
-    "scan_time": "2026-12-06 09:44",
-    "file": "report-2026-12-06.md",
-    "platforms": [],
-    "findings": []
   }
 ]

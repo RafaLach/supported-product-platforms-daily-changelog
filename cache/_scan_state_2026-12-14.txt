@@ -1,0 +1,18 @@
+Scan 2026-12-14 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-13. 2 findings, 1 platform (Anthropic: Claude Desktop live artifacts; "Always allow" lock for MCP write tools). Raw fetches in logs/raw-1214/ (gitignored); scripts logs/*1214.sh (fetch, cmp, triage, pos, slice, doc, all, keys). Copy to the new date with logs/mk1214.sh pattern (sed 1214->1215, 1213->1214).
+Note: grep -E repetition max is 255 ({0,300} fails); use the Grep tool with -A on raw .md docs instead.
+
+PER-SOURCE NEWEST:
+  claude.com/changelog newest 12-13 (vs-code-reads-terminal-and-tabs), 12-12 (also-shipped-december-7-2026). anthropic news newest post 12-10 ("December 14" bare label). Anthropic API release notes 12-11. Claude Code v2.1.346.
+  Desktop 3P configuration reference: liveArtifactsEnabled, artifactsConnectorsEnabled, artifactsClaudeEnabled, mcpWriteToolsAlwaysAllowEnabled, mcpPersistentAlwaysAllowEnabled (default true), mcpScheduledTaskApprovalLifetimeDays now covered.
+  Codex GitHub newest rust-v0.177.4 (12-12), alphas 0.178.0-alpha.5. Codex changelog entry anchors unchanged. OpenAI API changelog 12-11.
+  AWS feeds byte-identical or build-date only. Microsoft Learn pages unchanged. Graph RSS no items after 2026-11-10.
+  Vertex newest 12-07. Gemini Enterprise date list unchanged. Perplexity entry ids unchanged (Orchestrator v1beta models text added). Cursor, Kiro, Dia byte-identical.
+
+WATCH NEXT:
+  * OpenAI Agents API session `expires_after`.
+  * Persistent reasoning guide: approvals, cancellation, MCP and retention text.
+  * Claude Duet and Team Projects default-on 2026-12-17; Compliance API / audit log coverage.
+  * Codex `gateway` OTel exporter; Claude Code `webFetchAllowRulesSkipAsk` in settings reference.
+  * Codex CLI 0.178.0 stable.
+  * Whether live artifacts appear in the Compliance API or audit logs.
