@@ -1,0 +1,16 @@
+Scan 2026-12-15 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-14. 6 findings, 2 platforms (OpenAI: Skydive ENDPOINT + AIRT; Anthropic: Desktop local M365 connector, Plugins API content_scan, full M365 files, inferenceIdpOidc). Raw fetches in logs/raw-1215/ (gitignored); scripts logs/*1215.sh plus seen1215.sh (grep past reports) and keydiff1215.sh. Make the next day's scripts with logs/mk1215.sh pattern (Bash for-loops with ${var} are blocked; write a script file instead).
+Note: today's claude.com Desktop config page is HTML (doc_desktop3p.txt), not the .md that yesterday's doc_d3pcfg.txt came from; fetch the .md (append .md to the docs URL) so ### `key` headings diff cleanly. "Since" version counts were exactly doubled = no key changes.
+
+PER-SOURCE NEWEST:
+  claude.com/changelog newest 12-14 (claude-design, home, plugins-api-is-generally-available, move chats, widget, auto-model-router-beta). BACK-FILLED 12-10/12-11 entries: request-full-microsoft-365-files, tags-on-chats-and-sessions-beta, desktop-sharepoint-onenote, Desktop AWS/Google Cloud providers, project-tags-admin-api-beta. Diff by entry slug, not date.
+  Anthropic API release notes newest 12-14 (Plugins API out of beta). anthropic news newest label "December 15, 2026". Claude Code v2.1.347.
+  OpenAI news RSS newest 12-14 (meet-skydive, norad, preserving-human-understanding). OpenAI API changelog unchanged (chrome only). Codex: no new anchors; PR lists back-filled under 0.149-0.153.
+  Bedrock doc history newest 12-14 (OpenAI ZDR preview). AWS RSS newest items listed in report. Gemini Enterprise newest 12-14. Vertex 12-07. Kiro: hook findings + parallel subagents + EU models. Devin Desktop 3.17.19 (Outcomes). Devin cloud 12-11. Perplexity DeepSeek V4.1 Flash 1214.
+  Microsoft Learn pages, Graph RSS (no items after 2026-11-10), Cursor, Dia unchanged.
+
+WATCH NEXT:
+  * Skydive: Enterprise/Edu availability, admin toggle, Compliance API coverage, Windows; open deploymentsafety.openai.com/gpt-6-1-terra/* subpages not yet read (introducing, alignment, preparedness, robustness).
+  * Claude Desktop local M365 connector: connectors-m365-local.md (token storage, continuousAccessEvaluation, audit of tool calls) and connectors-m365-remote.md not yet read.
+  * Plugins API: whether allowed-failed scans ever become distinguishable from warn.
+  * Carried: OpenAI Agents API session `expires_after`; Claude Duet and Team Projects default-on 2026-12-17; Codex `gateway` OTel exporter; Codex CLI 0.178.0 stable; live artifacts in Compliance API/audit logs.

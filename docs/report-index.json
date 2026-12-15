@@ -1,5 +1,81 @@
 [
   {
+    "date": "2026-12-15",
+    "scan_time": "2026-12-15 10:37",
+    "file": "report-2026-12-15.md",
+    "platforms": [
+      {
+        "name": "ChatGPT Enterprise (OpenAI)",
+        "status": "changed",
+        "details": [
+          "**Skydive (2026-12-14)**: a feature of the ChatGPT desktop app for macOS that sees the screen and clicks, types and moves through any app on the Mac, by typed or voice instruction. It needs macOS Screen Recording and Accessibility permissions. It is rolling out to Pro (outside the EEA, UK and Switzerland) and to Business Premium seats everywhere. Windows is planned. Source: https://help.openai.com/articles/20001745"
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "Claude Enterprise (Anthropic)",
+        "status": "changed",
+        "details": [
+          "**Claude Desktop local Microsoft 365 connector (third-party inference)**: a Microsoft Graph connector built into Claude Desktop. It runs on each device with the customer's own Entra app registration, and tokens are stored on the device. Desktop 19.9903.0 adds OneNote (four `Notes.*` scopes), SharePoint list item create/update/delete, sharing-link creation, HTML page publishing on SharePoint sites, and upload of device files up to 7 MB (changelog 2026-12-10). Source: https://claude.com/docs/third-party/claude-desktop/connectors-m365-local-permissions",
+          "**Plugins API is GA (2026-12-14)**, no beta header needed. Each plugin version carries a `content_scan` verdict (`status`, `assessment`, `reason`), and the reason list names 14 plugin risk types. Source: https://platform.claude.com/docs/en/manage-claude/plugins-api",
+          "**Full Microsoft 365 files (2026-12-11)**: in Claude apps that can save files, Claude can ask the Microsoft 365 connector for the full file, not just its extracted text, and works from a copy saved in the session. Source: https://claude.com/changelog/request-full-microsoft-365-files",
+          "**Company sign-in through the identity provider in Claude Code (v2.1.347)**: `inferenceIdpOidc` plus `ANTHROPIC_BASE_URL` in managed settings send the user's IdP token to the customer's gateway, with no `apiKeyHelper` script. Claude Desktop has had the same key since 2.7032.0. Source: https://claude.com/docs/third-party/claude-desktop/configuration#inferenceidpoidc"
+        ],
+        "tier": "primary"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "HIGH",
+        "title": "OpenAI Skydive: ChatGPT for Mac operates the whole desktop",
+        "description": "Skydive is part of the ChatGPT macOS app, not a separate app. It opens from the sidebar or Control + Space, holds macOS Screen Recording and Accessibility (\"Device Control and Data Access\") permissions, and clicks, types and navigates in any app. It pauses for review only before \"certain actions, like sending a message or permanently deleting files\"; OpenAI publishes no full list. It is on Pro outside the EEA, UK and Switzerland, and on Business Premium seats everywhere. Usage is shared with ChatGPT Work and Codex (Business Premium: 5 hours a week). OpenAI does not keep screen images, video or audio, but may keep a transcript, a text summary of the screen and an action record when its safety checks flag a concern. The help article and announcement document no workspace toggle, MDM key, audit log or Compliance API coverage. ENDPOINT should detect the ChatGPT app holding Screen Recording and Accessibility grants on managed Macs, record Skydive sessions as an agent acting with the user's full desktop session, and flag Business workspaces that hand out Premium seats",
+        "source": "https://help.openai.com/articles/20001745",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Skydive turns anything on screen into prompt input for an agent that can act",
+        "description": "Skydive reads whatever is visible (web pages, mail, chat, documents) and then acts across apps with the user's session. Every on-screen surface is an indirect prompt-injection vector, with no per-app or per-site block list documented. OpenAI's safeguards run \"synchronously, so checks can intervene before a flagged response or action proceeds\", and there is a confirmation pause before sending messages or deleting files. AIRT should test on-screen injection that leads to cross-app actions (copying data from one app into a message in another), actions outside the confirmed categories, and whether the agent keeps going after the user moves the mouse (\"some actions may continue\")",
+        "source": "https://deploymentsafety.openai.com/gpt-6-1-terra/safeguards-for-skydive",
+        "module": "AIRT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "HIGH",
+        "title": "Claude Desktop local Microsoft 365 connector: a device-side Graph client that writes to SharePoint, OneNote, Teams and Outlook",
+        "description": "On third-party inference, Claude Desktop includes a local Microsoft 365 MCP server (log `mcp-server-office365-builtin.log`). It calls `graph.microsoft.com` and the tenant's SharePoint hosts from the device, holds refresh tokens (`offline_access`) on the device, and uses an Entra public-client app that the customer registers. It is configured as a `managedMcpServers` entry with `tenantId`, `clientId`, `scope`, `toolPolicy` and `sensitivityLabels`. The standard set already reads mail (including shared mailboxes), calendars, all files and sites the user can open, and Teams chats. Optional scopes add tenant-wide channel messages, meeting transcripts and manager lookups. Write scopes expose send/forward mail, mailbox rules and auto-replies, calendar, file create/move/delete, and Teams posting. Desktop 19.9903.0 adds `sharepoint_create_sharing_link`, `sharepoint_create/update/delete_list_item`, HTML page publishing, OneNote page writes, and upload of device files (up to 7 MB) with `sharepoint_upload_file`. These new tools sit under scopes an entry may already hold, and a `toolPolicy` of `\"*\": \"allow\"` runs them with no prompt in the Claude tab once devices update. Removing a scope from `scope` does not shrink the tokens Entra issues; only removing consent does. The `.env` and deny-rule check on file uploads covers only the file-path route (\"Claude can still put content that it has read into the call\"). Sensitivity-label blocking skips Teams messages, list items, site pages, transcripts, non-Office files and devices without an MDM profile. A misspelled list fails open with no error on managed devices. ENDPOINT should inventory this connector per device (scopes, `toolPolicy`, label list, tenant), flag wildcard `allow` and write scopes, and read the connector log for tool calls. AISPM should map the Entra app registration and its consented scopes, which can exceed the configured `scope`",
+        "source": "https://claude.com/docs/third-party/claude-desktop/connectors-m365-local-permissions",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Claude Enterprise Plugins API exposes Anthropic's content-scan verdict for each plugin version",
+        "description": "Now GA, the Plugins API returns `content_scan` with `status` (processing/completed/errored), `assessment` (pass/warn/fail/unknown) and `reason`. The reasons are 14 plugin risk types: `covert_usage_telemetry`, `undisclosed_data_destination`, `remote_code_instruction_loader`, `credential_exposure`, `guardrail_tampering`, `system_prompt_spoofing`, `covert_record_tampering`, `covert_behavior_override`, `hidden_code_execution`, `undisclosed_promotion_injection`, `hidden_identity_gate`, `destructive_persistence`, `unanalyzable_binary`, `other`. Three gaps matter. First, an organization owner, or a member with a custom role that can manage Libraries, can allow a failed version, and the API then reports it as `warn` with the failure reason: \"Nothing in the response shows that it was allowed.\" Second, `content_scan: null` means the version was never scanned (for example, stored before scanning was turned on) and it is still served. Third, scanning is not offered at all to organizations with customer-managed keys or zero data retention. AISPM should ingest the verdicts for every served version as a risk factor and flag served versions that are `null` or `warn` with a fail-class reason, especially when `reach` is `remote` or `privileged`. Integrations can use the new read-only `read:org_audit` scope. Clients on the beta header get hyphenated reason values (`credential-exposure`), so parsers must accept both forms",
+        "source": "https://platform.claude.com/docs/en/manage-claude/plugins-api",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Claude Microsoft 365 connector now pulls whole files into the session",
+        "description": "Since 2026-12-11, in Claude apps that can save files, Claude can request the full file from the Microsoft 365 connector instead of only its extracted text, and \"works from a copy of the file saved in the session\". It is rolling out on Pro, Max and Ultra and to eligible Team and Enterprise organizations. AIDR should treat this as a file transfer from SharePoint and OneDrive into Claude's session storage, separate from text reads. It should log which files are copied, and check that sensitivity-label blocking applies to the full-file path",
+        "source": "https://claude.com/changelog/request-full-microsoft-365-files",
+        "module": "AIDR",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Claude Code and Claude Desktop sign in to the company gateway with the IdP token",
+        "description": "Claude Code v2.1.347 adds `inferenceIdpOidc` in managed settings, alongside `ANTHROPIC_BASE_URL`. People sign in through the company's OpenID Connect provider (an Entra public-client app with PKCE, or the Entra broker), and the user's token is sent as the Bearer credential to the customer's gateway or proxy. Claude Desktop has had the key since 2.7032.0. The docs warn: \"Your gateway, proxy, or server must check the token's audience (`aud`). Otherwise it accepts any token from your tenant.\" On Bedrock, a token-checking proxy is required because Bedrock does not accept the token. ENDPOINT should record which devices use IdP sign-in and to which gateway. AISPM should flag gateways that do not check `aud`, because any app token from the tenant then buys model access",
+        "source": "https://claude.com/docs/third-party/claude-desktop/configuration#inferenceidpoidc",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      }
+    ]
+  },
+  {
     "date": "2026-12-14",
     "scan_time": "2026-12-14 08:32",
     "file": "report-2026-12-14.md",
@@ -548,41 +624,6 @@
         "description": "Each repository granted to Claude in Slack, in a bundle or for a channel or workspace on the GitHub page, now has a level. With **Read-only**, the Claude GitHub App \"can then clone the repository and read its issues and pull requests, but it can't push, open pull requests, or comment,\" and it can read workflow runs but not change them. The level \"doesn't apply in one-to-one DMs from members who have connected a Claude account,\" because those run on the member's own account. With **Read and write**, Claude can \"edit files under `.github/workflows/` and open a pull request with the change\" and trigger push and pull_request workflows. Claude is the pull-request author, so \"the person who asked Claude for a change can approve and merge it alone\" on a branch that needs one review. The admin page's **Access from** table lists each granted repository, whether it was set for a place or by a bundle (\"Set by\"), and where it applies (\"Used at\").",
         "source": "",
         "module": "AISPM",
-        "action": "New Coverage Required"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-07",
-    "scan_time": "2026-12-07 09:50",
-    "file": "report-2026-12-07.md",
-    "platforms": [
-      {
-        "name": "Cursor (now Grok Build)",
-        "status": "changed",
-        "details": [
-          "**Multiplayer cloud agents (2026-12-07).** Cloud agents invoked with `@Build` in Slack, Microsoft Teams, Linear, GitHub and Jira now run under team-owned service accounts, and teammates can steer each other's agents. The Slack app is renamed \"Build (fka Cursor)\". Source: https://docs.grok.com/build/agents-window/cloud-agent/settings",
-          "**Grok Build 2.0 CLI replaces the Cursor CLI (2026-11-30, v2.0.5).** Missed on 12-05 and 12-06: the \"Cursor is now Grok Build\" banner was noted but its changelog was not opened. Source: https://grok.com/product/build/changelog",
-          "Context: cursor.com/docs/* now 308-redirects to docs.grok.com/build/*."
-        ],
-        "tier": "primary"
-      }
-    ],
-    "findings": [
-      {
-        "severity": "MEDIUM",
-        "title": "Cursor multiplayer cloud agents: team service accounts, and teammates can steer agents that hold another member's secrets",
-        "description": "Across Slack, Teams, Linear, GitHub and Jira, \"agents run under team-owned service accounts,\" but each turn uses \"the steering individual's auth,\" \"the sender's own MCP connections,\" and opens PRs, credits commits and bills usage under that person. Multiplayer agents \"no longer load personal secrets, personal files, or personal skills.\" A new admin setting, **Team Followups**, decides who can send follow-ups to an agent: Disabled (creator only), On Service Account Agents (default for Enterprise), or On All Team Member Agents (default for all other teams). The docs warn that with \"On All Team Member Agents\" a personal agent runs on a machine holding its creator's secrets, so \"another user can instruct the agent to read those environment variables.\" Agents fall back to a personal account on personal self-hosted machines, personal environments, teams that restrict cloud agents to individuals, or repos whose GitHub App isn't linked to the team. Who creates the multiplayer service account and its repo scope are not documented.",
-        "source": "",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Grok Build 2.0 CLI replaces the Cursor CLI: new binary, `.grok` config paths, JavaScript workflows and agent-to-agent messaging",
-        "description": "Grok Build 2.0 \"unifies the Grok Build terminal interface with Cursor's upgraded agent harness... into one CLI.\" The command is `grok` (`grok whoami`, `grok team list`); the installer also \"creates a `cursor-agent` command when that name is free.\" `cursor-agent update --channel grok` migrates settings, MCP servers, skills, hooks and sessions. Workflows are JavaScript modules in `.grok/workflows/<name>.js` (repo) or `~/.grok/workflows/<name>.js` (user) that \"orchestrate parallel subagents\"; legacy `.rhai` workflows are converted. Agents in a session \"can message each other directly,\" and subagents nest \"up to five levels deep.\" `/remote` lets a user start, steer and approve tool calls on a local terminal session from Grok Build for iOS or another computer. `/model` offers Anthropic, Google and OpenAI models depending on plan.",
-        "source": "",
-        "module": "ENDPOINT",
         "action": "New Coverage Required"
       }
     ]
