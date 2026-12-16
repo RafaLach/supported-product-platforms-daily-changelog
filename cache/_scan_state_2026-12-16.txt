@@ -1,0 +1,18 @@
+Scan 2026-12-16 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-15. 5 findings, 3 platforms (Copilot Studio: Customer Conversation harness, unreported since its October preview; Anthropic: API tracing scope growth, Claude Code MCP events, Desktop mcpFileUploads/DownloadsEnabled; Dia: Autopilot + routines in 1.62.0). Raw fetches in logs/raw-1216/ (gitignored); scripts logs/*1216.sh made by logs/mk1216.sh (Write the mk script, then run it with bash; inline sed > file and cd && git are blocked).
+Desktop 3P config: fetch https://claude.com/docs/third-party/claude-desktop/configuration.md into raw-1217/doc_d3pcfg.md and run keydiff against raw-1216/doc_d3pcfg.md (192 keys today).
+Codex changelog: diff by data-release-entry-id="github-release-N" (new today: 483942721 = CLI 0.178.0).
+
+PER-SOURCE NEWEST:
+  claude.com/changelog newest slugs: mcp-event-subscriptions-in-claude-code, salesforce-in-claude-is-generally-available, ssh-sessions-in-claude-desktop-are-generally-available, voice-conversations-in-claude-code, design-and-slides-desktop-3p-generally-available, claude-profiles-on-max-plans, buddy-is-now-available-in-claude-code.
+  Anthropic API release notes newest 12-16 (API tracing: advisor + compaction spans). Anthropic news newest 12-16. Claude Code v2.1.348.
+  OpenAI: SDK python v3.70.0, node v7.75.0; Codex CLI 0.178.0 (12-15); API changelog only nav (Plugin analytics page).
+  Copilot Studio what's new updated 2026-12-14 (November GA Customer Conversation harness line). Other Learn pages unchanged.
+  Bedrock doc history newest 12-15 (Haiku 5.5 India CRIS). AgentCore RN newest: Gateway SKIP_FAILED. Vertex 12-14 (Workbench). Gemini Enterprise 12-14. Dia 1.62.0 (12-15). Kiro: memories view, MCP tool time limits.
+  Graph RSS: still no items after 2026-11-10.
+
+WATCH NEXT:
+  * Customer Conversation harness subpages not yet read: build-new-agent-customer-conversation (Contact Center Intelligence portal), Biometric Authentication tool, Escalate tool, Foundry IQ connection, events.
+  * Dia Autopilot: approval behavior and admin controls (Dia for Work / help center), Windows availability.
+  * MCP events: whether claude.ai connectors get support; any managed-settings key to disable.
+  * Carried: Skydive enterprise controls; connectors-m365-local.md and connectors-m365-remote.md unread; OpenAI Agents API session `expires_after`; Claude Duet and Team Projects default-on 2026-12-17; Codex `gateway` OTel exporter; live artifacts in Compliance API/audit logs.
