@@ -1,0 +1,20 @@
+Scan 2026-12-17 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-16. 5 findings, 4 platforms (OpenAI: Safety API alerts/enforcement cases + org webhook endpoints Admin API, project hosted tool permissions [both backlog]; Anthropic: Sign in with Claude beta; AgentCore: dataset generation + Agent Insights [Nov backlog, 7 new ops]; M365: Copilot package agentUsage reports). Raw fetches in logs/raw-1217/ (gitignored); scripts logs/*1217.sh made by logs/mk1217.sh. New helper logs/ctx1217.sh <file> <regex> [ctx<=250] [max]. Edit tool is blocked on reports/ — get the report right in one Write.
+Desktop 3P config: fetch https://claude.com/docs/third-party/claude-desktop/configuration.md (doc1218.sh d3pcfg ...) and run keydiff against raw-1217/doc_d3pcfg (192 keys today, unchanged).
+Codex changelog: diff by data-release-entry-id (no new entries today; newest still CLI 0.178.0).
+AgentCore API cache rewritten: cache/aws_agentcore_api.txt, 81 ops.
+
+PER-SOURCE NEWEST:
+  Anthropic API release notes newest 12-16 (OTel GA, Sign in with Claude, Rust SDK, usage by tag); back-filled 12-03 Claude Tag bundle entry (already reported). Anthropic news newest 12-17 (MHS with Arm). Claude Code CHANGELOG adds Claude Platform plugin, CLAUDE_CODE_WEB_SEARCH_MODEL, subagent limit 64.
+  claude.com/changelog newest: MCP tunnels GA, OTel GA, Rust SDK, sign in to plugins with Claude, security center covers M365, send/save files with managed MCP servers.
+  OpenAI: SDK python v3.72.0, node v7.77.0; API changelog newest Dec 15 (org webhook endpoints, fine-tuning shutdown), back-filled Dec 14 Agents API outcomes. Codex unchanged.
+  M365 extensibility what's new 2026-12-16 (agentUsage, package restore v1.0). Copilot Studio and other Learn pages: date stamps only.
+  AgentCore RN unchanged (Nov section holds dataset generation + Insights). Bedrock/Q doc histories unchanged. Vertex date stamp only. Gemini Enterprise 12-16 (Wrike data store GA).
+  Agent 365 blog newest 2026-12-16 "How Microsoft Agent 365 brings third-party agents into view". Graph RSS: still no items after 2026-11-10.
+  Kiro: MCP App views, device-flow org sign-in, --workspace-trust=untrusted. Perplexity: Guardian 1 Decider, Hydra 1 Flash. Devin 12-15.
+
+WATCH NEXT:
+  * OpenAI Safety API: other safety event types in v1/organization/webhook_event_types; Safety Usage Dashboard; whether safety alerts reach the Compliance API.
+  * Sign in with Claude: whether claude.ai Enterprise admins get a control or audit event for member sign-ins; "sign in to plugins with your Claude account" (claude.com/changelog) — read the plugin doc.
+  * AgentCore Agent Insights: devguide page not found (agent-insights.html redirects); look under evaluations-*.
+  * Carried: Customer Conversation harness subpages (build-new-agent-customer-conversation, Biometric Authentication, Escalate); Dia Autopilot admin controls; MCP events managed-settings key; Skydive enterprise controls; connectors-m365-local.md / -remote.md unread; OpenAI Agents API session expires_after; Codex gateway OTel exporter; live artifacts in Compliance API/audit logs.
