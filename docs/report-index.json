@@ -1,5 +1,107 @@
 [
   {
+    "date": "2026-12-18",
+    "scan_time": "2026-12-18 08:25",
+    "file": "report-2026-12-18.md",
+    "platforms": [
+      {
+        "name": "ChatGPT Enterprise (OpenAI)",
+        "status": "changed",
+        "details": [
+          "**Daybreak Red Team plugin for Codex (alpha, new doc 2026-12-18)**: Codex plans and runs a hosted security scan of one host with a Cyber model (`gpt-6-cyber`, `cyber_access_program: daybreak_red`). The plugin uploads the service's full source code to OpenAI and runs a relay that forwards requests from the cloud into the customer's network. Source: https://learn.chatgpt.com/docs/security/daybreak-red-team",
+          "**Managed authorization for plugins (beta, new doc 2026-12-18)**: ChatGPT supports the Enterprise-Managed Authorization (EMA) extension for MCP. Members use a plugin without signing in; ChatGPT exchanges an Identity Assertion JWT Authorization Grant (ID-JAG) signed by OpenAI or Okta for an access token. Source: https://developers.openai.com/plugins/build/managed-authorization"
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "Claude Enterprise (Anthropic)",
+        "status": "changed",
+        "details": [
+          "**Claude Data certified queries and live sharing GA (2026-12-17)**: live sharing runs a dashboard's queries with the sharer's connector access for every viewer. On by default on Team plans; off by default on Enterprise, except for organizations that turned it on during the beta. Source: https://support.claude.com/en/articles/17454700-get-started-with-claude-data",
+          "**Smart Reports MCP (beta, 2026-12-17)**: Enterprise admins ask Claude in a regular chat how their organization uses Claude, and compare the answers with data from their other connectors. Off by default; an Owner turns it on, then each user turns it on. Source: https://support.claude.com/en/articles/16893491-get-started-with-smart-reports",
+          "**Enterprise Frontier Safeguards for your customers (beta, 2026-12-17)**: companies that serve Claude to their own customers can offer EFS. Each request carries a user profile ID, and the reseller or the customer holds the safety-data bucket and key and reviews Safety Cases. Data controls API for Google Cloud's Agent Platform (beta, back-filled entry dated 2026-11-24) sets EFS buckets and Cloud KMS keys per project. Source: https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms",
+          "**Safety Cases API (beta, in the docs navigation, never in release notes)**: part of the Compliance API. Lists, reads and responds to Safety Cases and Safety Notices: `GET /v1/compliance/review/cases`, `/cases/{case_id}`, `/notices`, `/items/{message_id}`, `POST /cases/{case_id}/respond`. Source: https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/safety-cases-api",
+          "**Claude Code 2.1.352**: deny and ask rules on one parameter of an MCP tool (`mcp__github__create_pull_request(repo:acme*)`); `pluginRedirects` managed setting; `OTEL_LOG_TOOL_NAMES` adds MCP, skill and plugin names to OpenTelemetry tool, `skill_activated` and `plugin_loaded` events; `sandbox.network.allowLocalPorts`. Source: https://code.claude.com/docs/en/permissions"
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "Amazon Q / Kiro (AWS)",
+        "status": "changed",
+        "details": [
+          "**kmux in Kiro CLI (2026-12-17 release)**: runs several local and cloud Kiro CLI sessions in one saved project. Sessions can list, read and message each other by default, and Kiro can start helper sessions. Source: https://kiro.dev/docs/cli/kmux/"
+        ],
+        "tier": "primary"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "HIGH",
+        "title": "Claude Data live sharing lets dashboard viewers read data through the sharer's connector access",
+        "description": "Claude Data (dashboards built on data connectors such as a warehouse or CRM) has never been reported. Since 2026-12-17, certified queries and live sharing are GA. With live sharing, \"people in your organization who open a dashboard you've shared see results from your connections, even if they don't have access to the data source behind it.\" The owner turns it on per artifact by choosing \"Your access\" for each MCP connector in the Sources menu. Shared results are limited to the queries the dashboard needs, and those can't change without an editor's approval. Defaults: certified queries and live sharing are both on for Team plans. On Enterprise, certified queries turn on by default on 2027-01-06, live sharing stays off, and organizations that turned live sharing on during the beta keep it on. Admins control both in Organization settings > Artifacts. New entities: Claude Data dashboards (artifacts), their connector sources and the access mode for each source (sharer's or viewer's), certified queries, and share audiences. AISPM should inventory shared dashboards running on the sharer's access, map which connectors and data each exposes to which viewers, and flag live-shared dashboards built on connectors to sensitive sources (CRM, finance, HR warehouses)",
+        "source": "https://support.claude.com/en/articles/17454700-get-started-with-claude-data",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "HIGH",
+        "title": "OpenAI Daybreak Red Team runs hosted offensive campaigns from Codex and puts a relay inside the customer network",
+        "description": "New doc today. Requires Daybreak Red access on both the ChatGPT account and the workspace (alpha), plus two plugins (`Daybreak Red Team` and `Daybreak`) that the workspace admin allows by role. Codex writes a `campaign.yaml` (targets, `seed_paths`, `model: gpt-6-cyber`, `cyber_access_program: daybreak_red`, `reasoning_effort: max`, `max_workers`, `max_requests`, `max_requests_per_second`, `max_duration`, `standing_authorization` with `callback_listener` and `target_http` default-deny allow lists), uploads the service's full source archive to OpenAI, and starts a **relay** that \"forwards requests from the cloud service into your network. ... The relay can reach any service that machine can access.\" It runs on Windows, Linux and macOS, can sit behind a forward proxy, and if the Codex sandbox blocks it, Codex hands the user a command to run it outside the sandbox. Results (HTTP requests, findings with evidence) are kept in the Daybreak service. New entities: Daybreak Red Team plugin installs, campaigns and their scope files, relay processes on endpoints, source-code uploads to OpenAI. AIRT should treat this as a third-party autonomous attacker that can be pointed at internal targets. Endpoint coverage should detect the relay process and its network reach. AISPM should flag workspaces where the plugins are allowed for broad roles, and campaigns whose `target_http` allows non-GET methods or whose limits are high",
+        "source": "https://learn.chatgpt.com/docs/security/daybreak-red-team",
+        "module": "AIRT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "HIGH",
+        "title": "Anthropic Safety Cases API exposes Anthropic-flagged misuse cases and the flagged prompts, and every new Console Admin key gets it automatically",
+        "description": "The API never appeared in release notes and has never been reported. It sits under the Compliance API (beta on Claude API, Claude Platform on AWS and Claude Models on Google Cloud, Anthropic managed). For EFS workspaces with Anthropic Human Review off, automated monitoring can open a **Safety Case** (policy category such as `cyber` or `bio`). The customer has **7 calendar days** to respond, otherwise the case status becomes `window_ended`. Endpoints: `GET /v1/compliance/review/cases`, `GET /v1/compliance/review/cases/{case_id}`, `GET /v1/compliance/review/notices` (Safety Notices about cases or the whole organization, some with a deadline), `GET /v1/compliance/review/items/{message_id}` (prompt, response and sender of a flagged message), `POST /v1/compliance/review/cases/{case_id}/respond`. Anthropic does not notify on new cases, so the customer has to poll. Access: \"every such key that you create\" (Console Admin API key) while the API is available \"gets access to it\", with three scopes added automatically (`read:compliance_review_cases`, `read:compliance_review_items`, `write:compliance_review_cases`) and none to select. Keys with `read:org_audit` or `read:compliance_user_data` can also read flagged messages, in some setups across every organization under a parent. Turning the Compliance API off stops Safety Cases for workspaces without a Case bucket. AIDR should poll the API and ingest Safety Cases and Notices as Anthropic-sourced detections tied to the user and message, and alert before the 7-day window ends. AISPM should inventory Console Admin API keys created while the API is enabled (they can read flagged prompt content) and flag EFS workspaces with neither a Case bucket nor the Compliance API",
+        "source": "https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/safety-cases-api",
+        "module": "AIDR",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "ChatGPT plugin managed authorization issues MCP tokens for members from an identity assertion, with no sign-in",
+        "description": "Beta for selected plugins in ChatGPT Business and Enterprise. A workspace admin enables managed authorization for everyone with plugin access or for specific roles, and picks the issuer: **OpenAI** (per-workspace issuer `https://auth.openai.com/issuers/{workspace_id}`, with or without SSO) or **Okta** (Okta SAML SSO members, via Okta Cross App Access with the ChatGPT AI agent linked to the SAML app). ChatGPT sends the plugin's OAuth token endpoint a `urn:ietf:params:oauth:grant-type:jwt-bearer` request with a signed ID-JAG (`typ: oauth-id-jag+jwt`, claims `sub`, `email`, `resource`, `aud_tenant`, `scope`) and gets back an access token for the member. The MCP server then \"applies the same permissions as it would after an interactive sign-in.\" ChatGPT's client ID is `https://chatgpt.com/oauth/client.json` (private_key_jwt) or `public-client.json`. New entities: per-plugin managed-authorization settings (enabled roles, issuer), the workspace issuer registered in third-party apps, and Okta Cross App Access resource connections. AISPM should inventory which plugins can get member tokens with no user consent step and for which roles, and flag plugins with write tools enabled for broad roles. AIDR should attribute plugin tool calls made with assertion-minted tokens",
+        "source": "https://developers.openai.com/plugins/build/managed-authorization",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Smart Reports MCP gives Claude Enterprise admins an MCP over organization usage data, combinable with other connectors",
+        "description": "Beta since 2026-12-17, off by default. An Owner enables it under Organization settings > Organization > Capabilities > Analytics, then each user enables it under their own Settings > Capabilities. Owners, admins and custom roles with Analytics access can use it, and it can be joined in one chat with \"data from their own connectors, like a CRM.\" Smart reports (the underlying feature, also never reported) can be delegated to team leads through a custom role without notifying them, and are unavailable with CMEK, HIPAA configurations or Access Transparency. New entity: a first-party usage-analytics MCP server per user. AISPM should inventory who has it enabled and through which roles, and flag delegated analytics roles",
+        "source": "https://support.claude.com/en/articles/16893491-get-started-with-smart-reports",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Enterprise Frontier Safeguards for your customers: reseller workspaces, per-customer user profiles and customer-held safety buckets",
+        "description": "EFS was reported 2026-09-02. Since 2026-12-17 (beta), an approved company can offer EFS to its own customers on Claude API, Bedrock (`bedrock-runtime`), Claude Platform on AWS and Claude Models on Google Cloud. One workspace can carry many customers' requests, so each request carries a **user profile ID**. Either the reseller or the customer holds the bucket and optional customer-managed key, and that party's team reviews Safety Cases. \"If your team doesn't respond to a customer's Safety Cases, Anthropic may suspend that customer's access or yours.\" Ineligible customers go through a separate workspace with EFS off. A back-filled entry (dated 2026-11-24) adds the **data controls API** (beta), which sets the Cloud Storage buckets and Cloud KMS keys EFS uses per Google Cloud Agent Platform project, subject to Anthropic approval. New entities: EFS workspaces and their user profiles, Sealed Safety Data buckets, Case buckets, customer-managed keys, Google Cloud project data-control settings. AISPM should map which workspaces have EFS on, which buckets and keys they use and who holds them, and flag user-profile traffic going to workspaces without a Case bucket (no Safety Cases are delivered)",
+        "source": "https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Claude Code 2.1.352: per-parameter MCP permission rules and managed plugin redirects",
+        "description": "Settings files now accept deny and ask rules on one parameter of an MCP tool, for example `mcp__github__create_pull_request(repo:acme*)`, so permission posture can no longer be read at tool level alone. The new `pluginRedirects` managed setting moves users from a plugin to a vetted copy in an organization-managed marketplace, keeping its enabled state and non-secret options. `OTEL_LOG_TOOL_NAMES` adds MCP, skill and plugin names (no inputs) to OpenTelemetry tool, `skill_activated` and `plugin_loaded` events. `sandbox.network.allowLocalPorts` lets sandboxed commands on macOS reach specific localhost ports. Endpoint coverage should parse parameter-scoped MCP rules and `pluginRedirects` from managed and user settings, flag `allowLocalPorts` entries, and use the new OTel fields to attribute MCP, skill and plugin activity",
+        "source": "https://code.claude.com/docs/en/permissions",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Kiro kmux lets CLI sessions list, read and message each other by default",
+        "description": "New in the 2026-12-17 Kiro CLI release. `kiro-cli kmux` holds several local and cloud sessions in one saved project. By default sessions can list, read and message each other, so \"text that one session reads can reach another session\". Kiro can also start helper sessions (it asks first) and read or message other sessions (it asks only when \"Trust all tools\" is off). The project-wide **Trust all tools** toggle makes every session run tools without asking. Limits are set with `chat.sessionAwareness`, `chat.sessionMessaging`, `chat.localSessions` and `chat.cloudSessions`; idle sessions stop after `chat.kmux.idleStopMinutes` (30 by default). Endpoint coverage should read these settings and the Trust all tools state, and flag projects where sessions with different trust levels or repositories can message each other, because injected content can move across sessions",
+        "source": "https://kiro.dev/docs/cli/kmux/",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      }
+    ]
+  },
+  {
     "date": "2026-12-17",
     "scan_time": "2026-12-17 10:35",
     "file": "report-2026-12-17.md",
@@ -413,164 +515,6 @@
         "description": "Codex CLI 0.177.0: \"Export OpenTelemetry signals through your managed gateway using existing credentials.\" `otel.exporter`, `otel.metrics_exporter` and `otel.trace_exporter` accept `\"gateway\"`, which sends signals over OTLP/HTTP with the saved gateway OAuth session (`model_providers.<id>.gateway_oauth`), \"even when another provider handles inference\". Content depends on existing flags: `otel.log_user_prompt` (raw prompts), `otel.log_agent_responses` (main and subagent responses), `otel.log_guardian_assessments` (automatic approval reviews), `otel.tool_result.max_bytes` (default 2048); project-local `.codex/config.toml` cannot set `otel`. The org's gateway becomes a collection point for Codex prompts, responses and tool results, usable by AIDR; endpoint inventory should record each install's telemetry destination and content flags. The `gateway` value is documented only in the pull request; the config reference still lists `none | otlp-http | otlp-grpc`",
         "source": "https://github.com/openai/codex/pull/66513",
         "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-10",
-    "scan_time": "2026-12-10 08:28",
-    "file": "report-2026-12-10.md",
-    "platforms": [
-      {
-        "name": "Claude Enterprise (Anthropic)",
-        "status": "changed",
-        "details": [
-          "**Microsoft 365 connector write tools turn on by default (from 2026-12-09, rolling).** Source: https://claude.com/changelog/microsoft-365-write-tools-turning-on",
-          "**Async tools on the Messages API (GA) and in Managed Agents (beta).** Source: https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools",
-          "**Compliance API reads connectors, connector requests and request blocks (beta).** Source: https://platform.claude.com/docs/en/manage-claude/compliance-org-data",
-          "**Compliance API returns Microsoft Purview sensitivity labels of uploaded files.** Source: https://platform.claude.com/docs/en/manage-claude/compliance-content-data",
-          "**Managed Agents permission policies on custom tools; responses now show the `always_allow` default.** Source: https://platform.claude.com/docs/en/managed-agents/permission-policies",
-          "**Self-hosted Managed Agents: workload authorization grants (beta) and agent pause.** Source: https://platform.claude.com/docs/en/managed-agents/self-hosted/workload-authorization-grants"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "ChatGPT Enterprise (OpenAI)",
-        "status": "changed",
-        "details": [
-          "**Agents API sessions can select a Daybreak cyber access program (openai-node v7.72.0, 2026-12-09).** Source: https://developers.openai.com/api/docs/guides/daybreak"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Amazon Q / AWS Quick",
-        "status": "changed",
-        "details": [
-          "**AWS Quick voice mode (preview, 2026-12-09).** Source: https://docs.aws.amazon.com/quick/latest/userguide/using-voice-mode.html"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Kiro (AWS)",
-        "status": "changed",
-        "details": [
-          "**Kiro CLI 3.10.1 (2026-12-09): MCP OAuth client secrets and browserless client-credentials sign-in.** Source: https://kiro.dev/docs/mcp/configuration/"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Microsoft Entra (via Graph)",
-        "status": "changed",
-        "details": [
-          "**Entra ID Protection for agents: `riskyAgent` and `agentRiskDetection` (beta since 2025-11-17, extended to agent users and human users on 2026-07-23; never reported).** Source: https://learn.microsoft.com/en-us/graph/api/resources/riskyagent?view=graph-rest-beta"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Salesforce AgentForce",
-        "status": "changed",
-        "details": [
-          "**Geminiforce: Salesforce in Gemini (beta), Slack in Gemini and Tableau in Gemini (2026-12-09).** Source: https://www.salesforce.com/news/stories/geminiforce-announcement/"
-        ],
-        "tier": "secondary"
-      }
-    ],
-    "findings": [
-      {
-        "severity": "HIGH",
-        "title": "Claude Microsoft 365 connector write tools switch on by default",
-        "description": "Starting December 9, \"write tools that are off by default, and that no admin has blocked, will gradually turn on with Always ask for eligible Team and Enterprise organizations that first added the Microsoft 365 connector before November 9.\" Members' earlier choices carry over: \"members' earlier Always allow choices can take effect, so Claude may stop asking\", and a tool set to Always allow can run \"without asking anyone first, including in \"Automatically approve\" mode and in some scheduled tasks.\" Only an explicit admin block keeps a tool off. AISPM must inventory the per-org write-tool state of the Claude M365 connector, flag write tools not blocked by an admin, and flag members with Always allow on write tools (toxic combination: M365 write access + no approval + scheduled tasks)",
-        "source": "https://claude.com/changelog/microsoft-365-write-tools-turning-on",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Claude async tools: tool calls stay open across turns, and Managed Agents run agent-written scripts that call tools",
-        "description": "On the Messages API an app can answer a slow tool call with a `tool_result` whose `status` is `\"running\"`, then deliver the final result later; Claude waits through an app-declared wait tool. \"The API keeps no connection open during a wait, measures no timeout, and doesn't report which calls are running.\" In Managed Agents (beta, `async_tools: {\"type\": \"enabled\"}` at session creation), \"the agent can't call its built-in, MCP, and custom tools directly. It writes short scripts that call them, and Anthropic's servers run the scripts.\" AIDR must correlate a tool call with a result that arrives turns later, and treat agent-written scripts as a new execution path that fans out to built-in, MCP and custom tools. Not available on Bedrock Converse; Messages API async tools are ZDR-eligible, so content may not be retained",
-        "source": "https://platform.claude.com/docs/en/managed-agents/async-tools",
-        "module": "AIDR",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Claude Compliance API exposes connectors, connector requests and blocks",
-        "description": "With beta header `ce-connectors-2026-09-16` and scope `read:compliance_org_data`, a Compliance Access Key can call `GET /v1/organizations/connectors`, `/connectors/{id}/rbac_roles`, `/connector_requests`, `/connector_requests/{id}/requesters` and `/connector_request_blocks`. Request status is `pending`, `approved` or `denied`; the Activity Feed records `admin_request_created`, `admin_connector_request_resolved` and `mcp_server_created`. The key is read-only (\"can't approve or deny requests or set or remove blocks\"). Enterprise only, not HIPAA-ready orgs. This is a direct inventory source for Claude connectors, which roles can use them, and which users are asking for which connectors (shadow-connector demand)",
-        "source": "https://platform.claude.com/docs/en/manage-claude/compliance-org-data",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Claude Compliance API returns Purview sensitivity labels of files uploaded to chats and projects",
-        "description": "New `purview_sensitivity_labels` field (`type` `found`, `unreadable`, `not_applicable`, `not_checked`; each label has `label_id`, `entra_tenant_id`, `set_at`, `has_protection`) on file metadata, chat-message `files` entries and the Activity Feed events `claude_file_uploaded`, `claude_project_file_uploaded`, `claude_project_document_uploaded`. Anthropic reads the label from the file (Word, Excel, PowerPoint, PDF); \"The Compliance API returns no label names\" and \"Anyone who can edit the file can change or remove these values.\" Not available for HIPAA-ready or ZDR orgs. AIDR can now flag labeled or protected documents uploaded to Claude, joining `label_id` to the tenant's Purview label catalog for names",
-        "source": "https://platform.claude.com/docs/en/manage-claude/compliance-content-data",
-        "module": "AIDR",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Claude Managed Agents custom tools get permission policies, and the unset default is `always_allow`",
-        "description": "Custom tool definitions now accept `permission_policy` `auto` (server checks each call) or `always_ask`. \"In the API, the agent toolset and custom tools default to `always_allow`, and MCP toolsets default to `always_ask`\", and API responses now show `always_allow` on custom tools that have no policy. AISPM should read each managed agent's custom tools and flag those returned as `always_allow`",
-        "source": "https://platform.claude.com/docs/en/managed-agents/permission-policies",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Self-hosted Claude Managed Agents get their own OAuth identity at MCP servers, and an admin pause",
-        "description": "Extends the cloud workload authorization grants reported 2026-12-09 to self-hosted servers (beta, header `self-hosted-2026-12-01`). Config `agent_identity.wag.authorization_servers` (`issuer`, `client_id`, `urls`) plus a vault credential `\"type\": \"wag\"` with `mcp_server_url` and `scope`. \"The server signs a grant, a short-lived JSON Web Token (JWT) that identifies the agent, not a user\"; tokens are reused \"for an hour at most\", and \"An issued token can work until it expires, even if it's revoked.\" New `POST /v1/agents/{agent_id}/pause` and `/unpause` interrupt running sessions and refuse new work, recorded as `paused_by`/`paused_at`; some work continues during a pause (running commands, MCP and custom tool calls, memory store writes \"up to an hour\"), and pause \"can't stop a compromised sandbox.\" AISPM must map self-hosted agents to the MCP servers and scopes they reach as themselves; AIDR can use pause state as a response action and must not treat a paused agent as inactive",
-        "source": "https://platform.claude.com/docs/en/managed-agents/self-hosted/workload-authorization-grants",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Claude Code v2.1.341 hides saved credentials from sandboxed commands by default, and adds a header-minting helper command",
-        "description": "New `sandbox.credentials.preset` (default `\"standard\"`) hides `~/.ssh` (except `known_hosts` and `*.pub`), `~/.aws`, `~/.config/gcloud`, `~/.azure`, `~/.okta`, `~/.vault-token`, Terraform credentials, `~/.gnupg` and Claude Code's own tokens. Still readable: npm, GitHub CLI, Git over HTTPS, Docker and Kubernetes credentials, environment variables, the macOS Keychain and API keys in `~/.claude.json`. `\"none\"` turns hiding off; in Claude Desktop hiding is paused except with telemetry off or on third-party providers. New `customHeadersHelper` (user or managed scope) runs a local command whose JSON output is added as headers to every model request, rerun every five minutes or on 401/403. Endpoint posture should read `sandbox.credentials.preset` and `allowRead` exceptions per device, and inventory `customHeadersHelper` and `apiKeyHelper` commands as locally executed credential sources",
-        "source": "https://code.claude.com/docs/en/settings-reference",
-        "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "OpenAI Agents API sessions can switch to a Daybreak cyber tier mid-session",
-        "description": "openai-node v7.72.0 adds `access_programs.cyber` on Agents API session create and update, with values `standard`, `daybreak_blue` or `daybreak_red`; \"Cyber program for subsequent turns. Send null to restore the model default.\" The Daybreak guide confirms: \"Set `access_programs.cyber` when you create or update a session, not on individual messages\", with errors `invalid_access_program`, `unsupported_access_program` and `access_program_not_enabled`. This is the guardrail-by-entitlement pattern at the agent-session level: one session can move between safeguard tiers between turns. AIRT must record the active tier per session (refusal-based probes pass falsely on Daybreak sessions); AISPM should flag agent sessions running `daybreak_red`. Not yet in openai-python (v3.66.0)",
-        "source": "https://developers.openai.com/api/docs/guides/daybreak",
-        "module": "AIRT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "AWS Quick voice mode acts on email, calendar and messages by voice",
-        "description": "Preview in us-east-1 and us-west-2. Voice mode \"uses the same connected sources, permissions, and agents as chat\"; users can catch up on email and have Quick draft replies, and multi-step requests are handed off to Quick in the background. \"When Quick needs your approval to send, publish, or change something, it shows an approval card\"; spoken approvals are not available in the preview. Admins can turn voice mode off (no setting name documented). AIDR must capture voice-initiated Quick sessions and agent hand-offs as an activity channel separate from typed chat; AISPM should record whether voice mode is enabled",
-        "source": "https://docs.aws.amazon.com/quick/latest/userguide/using-voice-mode.html",
-        "module": "AIDR",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Kiro CLI connects to MCP servers as an OAuth service client, with the secret stored in plain text",
-        "description": "Kiro CLI 3.10.1 adds `kiro-cli mcp add ... --oauth-mode client-credentials --oauth-client-id ... --oauth-issuer ...`, which lets a local session connect to an HTTP MCP server \"with no user and no browser\" through the client credentials grant. The secret is entered in `/mcp`, never on the command line or in the config, but \"Kiro CLI keeps the secret in `secrets.json` in your Kiro home (`~/.kiro/secrets.json` by default). The file is readable only by you and is not encrypted.\" Kiro IDE 1.7.2 also shows skills served by MCP servers. Endpoint scans should inventory MCP servers configured with `client-credentials` (non-human identity on a developer machine) and flag `~/.kiro/secrets.json`",
-        "source": "https://kiro.dev/docs/mcp/configuration/",
-        "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "Microsoft Entra ID Protection for agents: risky agents and agent risk detections",
-        "description": "Beta Graph resources `riskyAgent` (methods Dismiss, Confirm compromised, Confirm safe; `riskLevel`, `riskState` `atRisk`/`confirmedCompromised`/`confirmedSafe`/`dismissed`) and `agentRiskDetection` (List/Get; `riskEventType`, `detectionTimingType` `realtime`/`nearRealtime`/`offline`, `blueprintId`, `source`) under identity protection. On 2026-07-23 detections were extended so `identityType` covers `agentIdentity`, `agentIdentityBlueprintPrincipal`, `agentUser` and `user`, with new `displayName`/`identityId` properties; `agentId` and `agentDisplayName` are removed after 2027-04-28. Live since 2025-11-17 and never reported. AIDR should ingest Microsoft's own agent risk detections and risk state as a signal, and AISPM should show each agent's Entra risk level next to its inventory entry",
-        "source": "https://learn.microsoft.com/en-us/graph/api/resources/agentriskdetection?view=graph-rest-beta",
-        "module": "AIDR",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Geminiforce: Salesforce, Slack and Tableau run inside Gemini, with CRM write-back",
-        "description": "Salesforce in Gemini (beta) works in Gemini and Workspace with live deal context and writes notes, commitments and next steps back to Salesforce; \"Every update is approved by the employee before it's saved, in line with their Salesforce permissions.\" Slack in Gemini (available now) searches Slack conversations from Gemini; Gemini in Slack is \"coming soon\". Tableau in Gemini (available now) applies Tableau row-level security. Salesforce cites \"a dedicated admin console so IT and security teams can govern every agent\", but no auth mechanism, scopes or docs page is published yet. AISPM must discover the Salesforce/Slack/Tableau grants to Gemini per org and user, the same way as the ChatGPT connection reported 2026-12-03",
-        "source": "https://www.salesforce.com/news/stories/geminiforce-announcement/",
-        "module": "AISPM",
         "action": "New Coverage Required"
       }
     ]

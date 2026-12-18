@@ -1,0 +1,17 @@
+Scan 2026-12-18 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-17. 8 findings, 3 platforms (Anthropic: Claude Data live sharing GA, Safety Cases API [nav-only backlog], Smart Reports MCP, EFS for your customers + data controls API, Claude Code 2.1.352 settings; OpenAI: Daybreak Red Team Codex plugin + relay, plugin managed authorization (EMA/ID-JAG); Kiro: kmux cross-session messaging). Raw fetches in logs/raw-1218/; scripts logs/*1218.sh made by logs/mk1218.sh (now also copies ctx). New helper logs/body1218.sh <doc_txt> <marker> [len] prints page body from the LAST marker occurrence (skips nav).
+Desktop 3P config: not re-fetched today (192 keys on 12-17).
+Codex changelog: diff by data-release-entry-id; newest CLI 0.179.0 (github-release-487135826). Nine old patch releases back-filled today (0.150.1–0.153.4).
+AgentCore API unchanged, 81 ops.
+
+PER-SOURCE NEWEST:
+  Anthropic API release notes newest 12-17 (EFS for your customers); back-filled 11-24 data controls API. claude.com/changelog newest 12-17 (Sheets/Whiteboards/Motion GA, Claude Data certified queries + live sharing GA, Smart Reports MCP, EFS for platforms, quick write). Claude Code CHANGELOG newest 2.1.352.
+  OpenAI: SDK python v3.73.0, node v7.78.0; API changelog nav added /codex/security/daybreak-red-team, /plugins/build/managed-authorization, agents-api/sessions/outcomes.
+  Kiro: kmux + themes release. Devin 12-17 (multi roles, MCP identity headers). AgentCore RN: PUBLIC-mode mounts GA, Web Search regions.
+  Microsoft Learn pages, Graph RSS, Agent 365 blog: no content change. Vertex newest 12-14. Gemini Enterprise unchanged.
+
+WATCH NEXT:
+  * OpenAI "saved agent environments in sessions" (node v7.78.0) — not in environments docs yet; check agents-api/environments/* pages.
+  * OpenAI Daybreak Defense Factory, Codex Security SDK/CLI, Workspace Agent access tokens — in learn.chatgpt.com nav since at least 12-08, never reported: read them (cached-is-not-triaged).
+  * Anthropic EFS: safety-case-files (SIEM alert recipes), platforms-status-fields-and-events (change event), user-profiles/promptable-offerings.
+  * Carried: Customer Conversation harness subpages; Dia Autopilot admin controls; MCP events managed-settings key; Skydive enterprise controls; connectors-m365-local.md / -remote.md; OpenAI Agents API session expires_after; Codex gateway OTel exporter; live artifacts in Compliance API/audit logs; Sign in with Claude admin audit events.
