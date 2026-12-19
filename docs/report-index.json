@@ -1,5 +1,114 @@
 [
   {
+    "date": "2026-12-19",
+    "scan_time": "2026-12-19 19:59",
+    "file": "report-2026-12-19.md",
+    "platforms": [
+      {
+        "name": "Claude Enterprise (Anthropic)",
+        "status": "changed",
+        "details": [
+          "**Self-hosted Agent Proxy for Claude Code (beta, 2026-12-18)**: a Linux proxy between self-hosted Claude Code sessions and the services they call. It sends Anthropic a check for each request and adds the organization's saved credential to allowed requests. Requires Claude Tag. Source: https://code.claude.com/docs/en/self-hosted-agent-proxy",
+          "**Verification codes, saved logins and secure form in browser tasks (2026-12-18)**: Claude finds two-step verification codes in a connected app such as email and fills them after the user's OK (GA on Team, on by default). Saved logins (beta, Pro/Max/Ultra in the US) let the cloud browser sign in for the user. A secure form takes PINs and API keys outside the chat. Source: https://claude.com/changelog/claude-finds-verification-codes",
+          "**Images from MCP tools (beta, 2026-12-18)**: with the `mcp-client-2026-11-21` beta header, the MCP connector passes images that a remote MCP tool returns to Claude as `image` blocks in `mcp_tool_result`. Source: https://platform.claude.com/docs/en/agents-and-tools/mcp-connector",
+          "**Claude Code 2.1.353**: `with-network-secrets` for cloud setup scripts, `--hide-token-from-sandbox` on self-hosted runners, Mods can call MCP tools hidden from the model, user settings `disableAllHooks` now beats project settings, `mcp_tool` hooks block when their server is lost. Auto mode requires server-side safety checks from 2027-02-16. Source: https://code.claude.com/docs/en/settings"
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "ChatGPT Enterprise (OpenAI)",
+        "status": "changed",
+        "details": [
+          "**Prebuilt agents in the Agents API (new docs)**: OpenAI-published agents `openai-security-v1`, `openai-code-review-v1` and `openai-ci-v1`. Each reads GitHub through a vault credential and runs without a sandbox. Source: https://developers.openai.com/api/docs/guides/agents-api/prebuilt-agents/security-review",
+          "**GPT-Live-1.2 (2026-12-18)**: live camera video over the same WebRTC connection as voice, ten new voices, `include_input_audio` for Responses delegation, `speech_eagerness`. Source: https://developers.openai.com/api/docs/guides/voice-webrtc?api=live#share-video"
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "Amazon Q / Kiro (AWS)",
+        "status": "changed",
+        "details": [
+          "**Kiro Crew 0.16.0 (2026-12-18)**: \"Approve for me\" lets Kiro Agent approve routine actions; the agent browser can reach private-network addresses by default; local apps can run their own Crew API conversations; sign-in with a work account; updates install overnight by default. Source: https://kiro.dev/docs/crew/security/#approve-for-me-on-kiro-agent"
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "Perplexity",
+        "status": "changed",
+        "details": [
+          "**Agent API multi-agent runs (back-filled entry dated November 2026, first seen today)**: `multi_agent.enabled` gives the agent `spawn_agent`, `send_message`, `list_agents`, `followup_task` and `cancel_agent`; children run in parallel with their own model, tools and budget. Source: https://docs.perplexity.ai/docs/agent-api/multi-agent"
+        ],
+        "tier": "watching"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "HIGH",
+        "title": "Claude Code self-hosted Agent Proxy injects organization credentials into self-hosted agent sessions",
+        "description": "New in beta (2026-12-18) for Team and Enterprise organizations that run Claude Code on self-hosted runners and have Claude Tag set up. The proxy runs on its own machine or Kubernetes pod in the customer's network and decrypts session HTTPS traffic with its own interception CA. For each request it sends Anthropic a check, and for allowed requests it adds a credential from one of three places: a YAML secrets file on the proxy, **the proxy's own AWS or Google Cloud identity**, or credentials saved in a Claude Tag **bundle** in Organization settings. Anthropic's docs warn: \"Sessions can use whatever a saved credential can reach,\" a service that echoes a credential lets the session read it, and cloud-identity calls \"can return secrets or credentials to the session.\" A bundle with **Everywhere** on also reaches Claude Tag sessions in Slack (where by default people don't need a Claude account to use it) and Anthropic-hosted cloud sessions, and can't be limited to one environment. Without an egress rule that limits runners to the proxy, sessions can bypass it. Request details sent to Anthropic \"can contain cookies or API keys\", and ZDR, BAA and CMEK agreements do not cover the proxy. New entities: Agent Proxy deployments, Agent Proxy keys per environment, interception CAs, secrets-file entries, proxy cloud identities, bundles and their Where-it-applies scopes, request hooks. AISPM should inventory proxies and the credentials and cloud identities behind them, map which bundles reach which sessions and Slack channels, and flag Everywhere bundles with write-capable credentials, cloud identities that can reach secret stores, and runners without a proxy-only egress rule",
+        "source": "https://code.claude.com/docs/en/self-hosted-agent-proxy",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "HIGH",
+        "title": "Claude browser tasks fetch 2FA codes from connected apps and sign in with saved passwords",
+        "description": "As of 2026-12-18, in the Claude Cowork built-in browser, Claude in Chrome and the cloud browser, Claude can find a two-step verification code \"in a connected app, like your email\" and fill it after the user's OK. It is GA and on by default on Team plans, already on for Pro, Max and Ultra, and turns on by default for Enterprise on **2027-01-19**; admins can turn it off in Organization settings. Saved logins (beta, Pro/Max/Ultra in the US, cloud browser and Claude for Mac) store one password per site. The default locks it with the user's passkey and asks for each sign-in. With **Always allow**, \"Anthropic holds the encryption key and can open the password,\" Claude signs in without asking, and scheduled tasks need approval only the first time. Anthropic sees the site and username either way. A secure form now takes PINs and API keys outside the chat. A page that injects instructions into a browser task can now steer Claude to the second factor in the user's mailbox, or act on an already signed-in site. AIRT should test injected requests for verification codes and actions on sites with Always allow logins. AISPM should flag Team and Enterprise organizations with the verification-code setting on, and map which connected mail apps the browser agent can read",
+        "source": "https://claude.com/changelog/claude-finds-verification-codes",
+        "module": "AIRT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Claude MCP connector now feeds images from MCP tools to the model",
+        "description": "Beta since 2026-12-18. With the `mcp-client-2026-11-21` header, when a tool on a remote MCP server returns an image, Claude receives the image itself, not a line of text, and the response carries it as an `image` block inside `mcp_tool_result`. Any MCP server connected through the Messages API can now deliver visual prompt injection (text rendered in a chart or screenshot). AIRT should add image-borne injection through MCP tool results to its test sets. AIDR should inspect image blocks in `mcp_tool_result` and note which requests use the new header",
+        "source": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector",
+        "module": "AIRT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "OpenAI prebuilt agents run under OpenAI-owned agent IDs with customer GitHub credentials",
+        "description": "Three new Agents API docs: security review (`openai-security-v1`), code review (`openai-code-review-v1`) and CI diagnosis (`openai-ci-v1`). A session names the OpenAI-published `agent_id` and passes `vault_ids` holding a GitHub token (`static_bearer` for `https://api.githubcopilot.com/mcp/readonly`, with Contents plus Pull requests or Actions read). Each agent \"runs without a sandbox.\" A session can override the model, instructions, tools and subagent settings without changing the published agent, so the same agent ID can run very different configurations. New entities: sessions bound to OpenAI-published agent IDs, per-session overrides, vault GitHub credentials. AISPM should inventory sessions that use these agent IDs and the repositories their vault tokens reach, and flag sessions whose overrides replace the instructions or tool list",
+        "source": "https://developers.openai.com/api/docs/guides/agents-api/prebuilt-agents/security-review",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "GPT-Live-1.2 adds live camera video to voice agents that call backend tools",
+        "description": "Released 2026-12-18. `gpt-live-1.2` takes video and microphone audio over one WebRTC connection; callers can start and stop sharing in the same session. GPT-Live delegates reasoning and tools to a backend model (Responses delegation), and `session.delegation.responses.include_input_audio` now also sends the caller's raw audio to that backend. Whatever the camera sees (a whiteboard, a document, a screen) becomes input to an agent that can call tools. AIRT should test injected instructions shown on camera. AIDR should treat video frames as a new input to GPT-Live sessions",
+        "source": "https://developers.openai.com/api/docs/guides/voice-webrtc?api=live#share-video",
+        "module": "AIRT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Kiro Crew 0.16.0: the agent approves its own actions and its browser reaches the private network by default",
+        "description": "\"Approve for me\" lets Kiro Agent approve routine actions in a dashboard chat and ask only when unsure (Crew deny rules apply first; resets to off after a gateway restart). Pages in Kiro's Chromium \"can send requests to private-network addresses by default\" (loopback and cloud metadata stay blocked; off under Settings \u2192 Security \u2192 Browser). Local apps can keep their own Crew API conversations, and with `bots:chat` an app can run a turn with an allowed Bot. Sign-in with a work account through Okta, Entra ID or another IdP. Updates now install overnight, and `auto_update: false` no longer stops them. Endpoint coverage should read the approval mode, the browser private-network setting and app grants, and flag Crew installs where the browser agent can reach internal services",
+        "source": "https://kiro.dev/docs/crew/security/#approve-for-me-on-kiro-agent",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Claude Code 2.1.353: hook and sandbox precedence changes, hidden MCP tool calls from Mods, auto mode server checks",
+        "description": "User settings `disableAllHooks`, `disableSkillShellExecution` and `\"skipWebFetchPreflight\": false` now win over a project's `.claude/settings.json` (not over `settings.local.json`). `mcp_tool` hooks now block their action when their server is lost unless `\"onFailure\": \"continue\"`. Mods can call MCP tools marked app-only (`_meta.ui.visibility: [\"app\"]`), which the model never sees, with `{ asApp: true }`. Cloud setup scripts get `with-network-secrets`, and self-hosted runners get `--hide-token-from-sandbox`. From **2027-02-16**, auto mode requires server-side safety checks and `CLAUDE_CODE_AUTO_MODE_SERVER=0` stops applying, so gateways must pass requests through unchanged. Endpoint coverage should read the new precedence when evaluating hook posture, inventory Mods that call app-only MCP tools, and flag runners and gateways that still turn off server-side auto mode checks",
+        "source": "https://claude.com/changelog/auto-mode-changes-february-16",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Perplexity Agent API multi-agent runs spawn child agents with their own tools",
+        "description": "A back-filled changelog entry (dated November 2026, absent from yesterday's copy) documents `multi_agent`. The parent gets `spawn_agent`, `send_message`, `list_agents`, `followup_task` and `cancel_agent`. Children run in parallel with their own model, tools and step budget, inherit unset limits from the parent, and can be defined as named roles with `predefined_agents`. The `ultra` effort level runs three child agents by default. Children are readable at `GET /v1/agent/{id}/agents/{agent}` and stoppable at `POST /v1/agent/{id}/agents/{agent}/cancel`; their results go to the parent, not into `output`. New entities: child agents (`sub_...`) and predefined roles. AISPM should map child agents and their tools under each Agent API run. AIDR should follow child-agent activity, which the parent's output does not show",
+        "source": "https://docs.perplexity.ai/docs/agent-api/multi-agent",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      }
+    ]
+  },
+  {
     "date": "2026-12-18",
     "scan_time": "2026-12-18 08:25",
     "file": "report-2026-12-18.md",
@@ -440,81 +549,6 @@
         "description": "New Crew API endpoints: `GET /v1/crew/events` for the whole instance (`conversation.created/deleted`, `grant.revoked`) and per conversation (`turn.started`, `message.created`, `turn.completed`, `approval.requested`, `approval.decided`; ids only, resumable with `Last-Event-ID`); `GET /v1/crew/owner/approvals` lists \"every approval on the gateway, including dashboard chats and scheduled jobs\", decided with `POST /v1/crew/owner/approvals/{id}/decision` (unanswered approvals expire after 600 s); app grants are paused, narrowed or revoked with `PATCH`/`DELETE /v1/crew/owner/grants/{id}`; turns cancelled with `POST /v1/responses/{id}/cancel`. \"The bearer credential acts as the machine owner\" (20 h default lifetime), and nothing verifies app names or `client_id`. App manifest permissions are \"Advisory today, not fully enforced\"; only `permissions.api` is enforced. New default: \"When the agent's browser asks you to sign in to a site, Save to Secrets store is ticked by default.\" Hardening in the same release: project-checkout agent files that declare MCP servers or hooks no longer start a session on Kiro CLI, and agents can no longer write to the Kiro hooks folder. The event stream is a usable AIDR feed for Crew turns and approvals; AISPM/endpoint should inventory app grants and holders of the owner bearer credential, and treat the Secrets store as a credential store the agent fills",
         "source": "https://kiro.dev/docs/crew/api/",
         "module": "AIDR",
-        "action": "New Coverage Required"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-11",
-    "scan_time": "2026-12-11 08:24",
-    "file": "report-2026-12-11.md",
-    "platforms": [
-      {
-        "name": "Claude Enterprise (Anthropic)",
-        "status": "changed",
-        "details": [
-          "**Claude Duet is out of research preview (2026-12-10) and turns on for Team organizations by default on 2026-12-17.** Source: https://claude.com/changelog/claude-duet-out-of-research-preview",
-          "**Claude Code v2.1.345: VS Code extension tools read integrated-terminal commands with their output and list open editor tabs.** Source: https://code.claude.com/docs/en/vs-code-guide"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Amazon Bedrock AgentCore / AWS",
-        "status": "changed",
-        "details": [
-          "**Amazon SES Autonomous Replies (2026-12-10): inbound email is answered by an AgentCore harness, AgentCore Runtime agent or Lambda function.** Source: https://docs.aws.amazon.com/ses/latest/dg/autonomous-replies-how-it-works.html",
-          "**AWS NeptuneMemory (2026-12-10): open-source shared graph memory MCP server and hooks for Kiro CLI, Claude Code, Codex and Cursor.** Source: https://github.com/aws/neptune-memory"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "ChatGPT Enterprise (OpenAI)",
-        "status": "changed",
-        "details": [
-          "**Codex CLI 0.177.0 (2026-12-11): OpenTelemetry export through the managed inference gateway with the saved gateway login.** Source: https://github.com/openai/codex/pull/66513"
-        ],
-        "tier": "primary"
-      }
-    ],
-    "findings": [
-      {
-        "severity": "HIGH",
-        "title": "Claude Duet: a proactive agent that turns on by default for Team organizations on 2026-12-17",
-        "description": "Duet \"checks connected tools like your email and calendar and picks up tasks\" without being asked. It is open to Pro, Max, Ultra and Team (iOS, Android, Mac, web at claude.ai/duet); not in the EEA, UK or Switzerland; Enterprise is private beta on request. \"If an owner doesn't make a selection, Claude Duet turns on for your organization on December 17.\" Orgs with network egress off or trusted devices on are not switched on automatically. Admin control: Organization settings > Products > Claude Duet (\"Enable now\" / \"Keep disabled\"); owners also choose whether Duet can work with each user's own chats. It uses the same connectors as Claude chat (Gmail, Google Calendar, Google Drive, Slack, QuickBooks, HubSpot, Docusign, Calendly; \"Switching an app off in one place switches it off in both\"), \"checks your connected apps every few hours\", runs on \"its own computer in the cloud\" and uses \"its own browser in the cloud\" for sites without a connector. It \"may make small changes without asking\" and \"won't always ask first, for example when it runs a task you've scheduled\"; standing approvals live in Settings > Rules. US purchases go through Link or Shop Pay with one-time merchant-limited cards. The Mac app (macOS 26.5+) has computer use \"beta and off by default\"; once allowed it \"can do anything the apps you allow can do, including changing or deleting files anywhere on your computer\", and reads added folders \"even while the Mac is locked\". MDM domain `com.anthropic.aibo.macOS`, keys `forceLoginOrgUUID`, `disableMultiAccount`, `disableAutoUpdates`, `computerUseEnabled`. Visibility gap: \"Chats aren't in the Compliance API yet\", and hooks can't restrict computer use or folders. AISPM must record per-org Duet state (on, off, default-on pending) with the connectors and Rules it inherits; AIDR has no activity feed for it yet; endpoint scans should detect the Mac app and its MDM keys",
-        "source": "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "Amazon SES Autonomous Replies: internet email becomes a trigger for AgentCore agents",
-        "description": "SES passes inbound email (replies to mail sent with SES, or new mail to an address on the customer's domain) to a \"reply engine\": an AgentCore harness, an AgentCore Runtime agent or a Lambda function, and sends the engine's answer back in the thread. New entities: a configuration set with `TrackingOptions.MessageThreading` (`ReplyRuleSetArn`) and a Mail Manager rule set with a `Reply` action (`Engine.AgentCoreRuntime.AgentRuntimeArn`, `FromEmailAddress`, `RoleArn`, `ActionFailurePolicy`), plus optional ingress endpoint, traffic policy and conversation archive (default retention 6 months). The console wizard creates \"An open (unauthenticated) ingress endpoint\" and a traffic policy with \"Default action `ALLOW` and no policy statements, so the endpoint accepts all email for the domain\". The engine receives \"the full Multipurpose Internet Mail Extensions (MIME) content of the message, up to 4.5 MB\" plus up to five earlier replies; AWS says \"Treat `content` and each `previousReplies` body as untrusted input\". \"An AgentCore harness can call tools first\", and one session is reused per recipient thread. Replies can carry up to five attachments (pdf, txt, csv, png, jpeg); 30 turns per sender per conversation. SES answers only DKIM- or SPF-aligned senders; there is no built-in human approval step. Any outside sender can now put a prompt in front of a tool-calling agent. AIDR must inspect inbound MIME and outbound replies and attachments (an email exfiltration path); AISPM should inventory reply rules, their engine ARNs, and open ingress endpoints with allow-all traffic policies",
-        "source": "https://docs.aws.amazon.com/ses/latest/dg/autonomous-replies-how-it-works.html",
-        "module": "AIDR",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Claude Code VS Code extension reads integrated-terminal output into the model",
-        "description": "New tools `mcp__claude-vscode__getTerminalCommands` (\"Recent commands started in a workspace folder, in terminals that are still open, with their exit codes and the end of their output\") and `mcp__claude-vscode__getOpenEditors` (open file paths, visible lines, unsaved changes). In Manual or Accept edits mode \"Claude asks by default\"; in \"Auto, Plan, or Bypass permissions: Claude might not ask\", and Auto is the default starting mode. \"`Read` rules, hooks on the `Read` tool, and the sandbox don't filter terminal text\"; the extension \"masks likely secrets in the output Claude looks up but can miss some\". Only `ask`/`deny` rules on these tool names control them. This bypasses the sandbox credential hiding reported 2026-12-10. Endpoint posture should flag VS Code installs in auto mode with no `ask`/`deny` rule for `getTerminalCommands`; AIDR should treat its calls as sensitive-content egress",
-        "source": "https://code.claude.com/docs/en/vs-code-guide#let-claude-read-your-terminal-commands-and-open-tabs",
-        "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "AWS NeptuneMemory: one writable memory graph injected into every teammate's coding agent",
-        "description": "AWS-published open-source MCP server plus hooks for Kiro CLI, Claude Code, Codex and Cursor. \"Every turn is captured and the current project's rules are added to each prompt\"; \"Several people and several agents can share the same memory\" in a Neptune Analytics graph. Setup \"registers hooks for automatic episodic memory capture\", writes `<project>/.mcp.json`, `<project>/.claude/agents/`, `<project>/.kiro/agents/NeptuneMemory*.json` and `<project>/.kiro/steering/neptune-memory/`, sets Kiro CLI `memory.mode` to `disabled` when unset, and keeps local episodes and audit logs as JSONL in `~/.local/share/neptune-memory/`. MCP tools include `ConstraintAdd`, `ProcedureCreate`, `DecisionRecord`, `GraphQuery`. Needs access to Neptune Analytics, Bedrock, S3 and S3 Vectors; the local web UI has \"No authentication\". A poisoned constraint or procedure reaches every connected teammate's prompts. Endpoint scans should detect the MCP server, hooks and steering files and the silent Kiro setting change; AISPM should treat the shared graph as an agent memory store",
-        "source": "https://github.com/aws/neptune-memory",
-        "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Codex CLI can export its OpenTelemetry data to the company inference gateway",
-        "description": "Codex CLI 0.177.0: \"Export OpenTelemetry signals through your managed gateway using existing credentials.\" `otel.exporter`, `otel.metrics_exporter` and `otel.trace_exporter` accept `\"gateway\"`, which sends signals over OTLP/HTTP with the saved gateway OAuth session (`model_providers.<id>.gateway_oauth`), \"even when another provider handles inference\". Content depends on existing flags: `otel.log_user_prompt` (raw prompts), `otel.log_agent_responses` (main and subagent responses), `otel.log_guardian_assessments` (automatic approval reviews), `otel.tool_result.max_bytes` (default 2048); project-local `.codex/config.toml` cannot set `otel`. The org's gateway becomes a collection point for Codex prompts, responses and tool results, usable by AIDR; endpoint inventory should record each install's telemetry destination and content flags. The `gateway` value is documented only in the pull request; the config reference still lists `none | otlp-http | otlp-grpc`",
-        "source": "https://github.com/openai/codex/pull/66513",
-        "module": "ENDPOINT",
         "action": "New Coverage Required"
       }
     ]

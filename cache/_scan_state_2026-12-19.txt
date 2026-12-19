@@ -1,0 +1,14 @@
+Scan 2026-12-19 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-18. 8 findings, 4 platforms (Anthropic: self-hosted Agent Proxy, browser 2FA codes + saved logins, MCP tool images, Claude Code 2.1.353; OpenAI: prebuilt agents openai-security-v1/-code-review-v1/-ci-v1, GPT-Live-1.2 video; Kiro Crew 0.16.0; Perplexity multi-agent runs back-fill). Raw fetches in logs/raw-1219/; scripts logs/*1219.sh made by logs/mk1219.sh. New helpers: px1219.sh (fast python regex context; grep -o with large contexts hangs on 4 MB pages), txt1219.sh (strip tags), dates1219.sh (new date stamps per feed), docs1219*.sh. Mintlify/OpenAI docs: append .md to the page URL for clean markdown (code.claude.com, developers.openai.com, docs.perplexity.ai).
+AgentCore API unchanged, 81 ops. Desktop 3P config not re-fetched.
+
+PER-SOURCE NEWEST:
+  Anthropic API release notes newest 12-18 (MCP tool images, TLS P-384, plugin served version). claude.com/changelog newest 12-18 (agent proxy, saved logins, verification codes, secure form, file transfers GA, auto mode Feb 16, project tags GA, gov usage, live translation, voice langs, finance privacy). Claude Code CHANGELOG newest 2.1.353. Anthropic news 12-19 research safeguards post.
+  OpenAI: SDK python v3.74.1, node v7.79.0; API changelog newest Dec 18 GPT-Live-1.2; nav added agents-api/prebuilt-agents/{ci-diagnosis,code-review,security-review}.
+  Kiro: Crew 0.16.0 (12-18), IDE 1.7.54, CLI 3.12.1. Perplexity newest 12-18 (Gemini Helium, DeepSeek effort); back-filled Nov multi-agent runs. Gemini Enterprise newest 12-18 (Helium). Bedrock doc history 12-18 Opus 5.5 Seoul.
+  Microsoft Learn pages, Graph RSS, Agent 365 blog, Devin, Cursor, Dia, Vertex: no content change.
+
+WATCH NEXT:
+  * Self-hosted Agent Proxy subpages not read: -credentials (cloud identity hosts to keep out), -hooks (request hooks), -deploy (paths around the proxy), -reference (Anthropic hosts allowed by default).
+  * Claude Tag bundles "Everywhere" + Slack use without a Claude account — check claude.com/docs/claude-tag/admins/restrict-access.
+  * Carried: OpenAI saved agent environments in sessions; Daybreak Defense Factory, Codex Security SDK/CLI, Workspace Agent access tokens (learn.chatgpt.com nav, never read); Anthropic EFS safety-case-files, platforms-status-fields-and-events, promptable-offerings; Customer Conversation harness subpages; Dia Autopilot admin controls; MCP events managed-settings key; Skydive enterprise controls; connectors-m365-local/-remote; Agents API session expires_after; Codex gateway OTel exporter; live artifacts in Compliance API; Sign in with Claude admin audit events.
