@@ -1,0 +1,14 @@
+Scan 2026-12-20 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-19. 2 findings, 2 platforms (Anthropic: Desktop key codeModeWithSandboxEnabled; OpenAI: shared pre-warmed sandboxes up to 128 sessions + environment templates with hidden setup commands/env — pre-warm was in the API changelog 2026-10-09, unreported). Raw fetches in logs/raw-1220/; scripts logs/*1220.sh made by logs/mk1220.sh. New helpers: keys3p1220.sh (Desktop 3P config key diff), nav1220.sh (doc nav link diff).
+AgentCore API unchanged, 81 ops. Desktop 3P config re-fetched: 165 keys (raw-1220/doc_d3pcfg.md); key list cached at cache/claude_desktop_3p_config_keys.txt.
+
+PER-SOURCE NEWEST:
+  Anthropic API release notes newest 12-18. claude.com/changelog newest 12-19 (also-shipped-december-14-2026 roll-up; nothing new). Claude Code CHANGELOG unchanged (2.1.353). Anthropic news newest 12-17 Claude Conjectures.
+  OpenAI: SDK python v3.74.1, node v7.80.0 (12-19); API changelog newest Dec 18; Agents API nav unchanged (32 paths); Codex CLI newest 0.179.0 (page re-rendered 0.155.x).
+  Kiro Crew 0.16.0, IDE 1.7.54. Perplexity newest 12-18. Gemini Enterprise newest 12-18. Vertex newest 12-14. Bedrock doc history 12-18.
+  Microsoft Learn pages, Graph RSS (to 11-10), Agent 365 blog (newest 12-16 third-party agents post), Devin, Cursor, Dia: no content change.
+
+WATCH NEXT:
+  * Code Mode docs (code.claude.com/docs/en/code-mode) still say Code Mode doesn't work in the Desktop app; Desktop 3P docs say it does. Watch for sandbox.allowCodeMode in Claude Code sandbox reference.
+  * OpenAI Agents API: templates list/retrieve/update ops and whether shared environments appear in the changelog; tools#reuse-a-hosted-plugin-setup.
+  * Carried: Claude Tag restrict-access (Everywhere + Slack without a Claude account); Agent Proxy -deploy and -data subpages; Daybreak Defense Factory, Codex Security SDK/CLI, Workspace Agent access tokens (learn.chatgpt.com nav, never read); Anthropic EFS safety-case-files, platforms-status-fields-and-events, promptable-offerings; Customer Conversation harness subpages; Dia Autopilot admin controls; MCP events managed-settings key; Skydive enterprise controls; connectors-m365-local/-remote; Agents API session expires_after; Codex gateway OTel exporter; live artifacts in Compliance API; Sign in with Claude admin audit events.
