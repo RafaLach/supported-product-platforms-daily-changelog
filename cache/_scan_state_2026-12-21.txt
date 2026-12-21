@@ -1,0 +1,11 @@
+Scan 2026-12-21 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-20. 0 findings. Raw fetches in logs/raw-1221/; scripts logs/*1221.sh made by logs/mk1221.sh. New helpers: sdiff1221.sh (sentence diff of .txt copies), txtall1221.sh (build .txt copies for several feeds).
+AgentCore API unchanged, 81 ops. Desktop 3P config: 165 keys (unchanged).
+
+PER-SOURCE NEWEST:
+  Anthropic API release notes unchanged (newest 12-18); docs nav restructured thinking/* and refusals-and-fallback/* (no new feature). claude.com/changelog unchanged. Claude Code CHANGELOG unchanged. Anthropic news newest 12-17.
+  OpenAI: SDKs, API changelog, Codex changelog, Agents API nav unchanged.
+  Devin Desktop newest 3.17.27 (12-20, fixes only). Kiro, Cursor, Dia, Perplexity, Gemini Enterprise, Vertex, Bedrock, Amazon Q, AWS RSS: no new items.
+  Microsoft Learn pages, Graph RSS (to 11-10), Agent 365 blog (newest 12-16): no content change.
+
+WATCH NEXT: carried unchanged from _scan_state_2026-12-20.txt.

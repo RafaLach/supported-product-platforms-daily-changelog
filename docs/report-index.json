@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-21",
+    "scan_time": "2026-12-21 09:52",
+    "file": "report-2026-12-21.md",
+    "platforms": [],
+    "findings": []
+  },
+  {
     "date": "2026-12-20",
     "scan_time": "2026-12-20 09:37",
     "file": "report-2026-12-20.md",
@@ -518,12 +525,5 @@
         "action": "New Coverage Required"
       }
     ]
-  },
-  {
-    "date": "2026-12-13",
-    "scan_time": "2026-12-13 08:53",
-    "file": "report-2026-12-13.md",
-    "platforms": [],
-    "findings": []
   }
 ]
