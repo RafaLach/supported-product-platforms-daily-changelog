@@ -1,5 +1,46 @@
 [
   {
+    "date": "2026-12-22",
+    "scan_time": "2026-12-22 09:29",
+    "file": "report-2026-12-22.md",
+    "platforms": [
+      {
+        "name": "ChatGPT Enterprise (OpenAI)",
+        "status": "changed",
+        "details": [
+          "**OpenAI Voyager program and GPT-Ada (2026-12-21)**: Voyager is an invitation-only program that gives vetted companies and research organizations early access to OpenAI's most capable models. GPT-Ada is its first model, offered in Codex, through the OpenAI API, and through partner platforms. AWS offers it on Amazon Bedrock in a gated preview. Source: https://openai.com/index/voyager/"
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "Windsurf (Devin Desktop)",
+        "status": "changed",
+        "details": [
+          "**Devin Local computer use (Devin Desktop 3.18.2, 2026-12-21)**: Devin Local sessions can control applications on the user's computer on macOS, Windows and Linux. Source: https://docs.devin.ai/desktop/devin-local/computer-use"
+        ],
+        "tier": "primary"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "MEDIUM",
+        "title": "OpenAI Voyager: invitation-only access to GPT-Ada, a model at the Critical cybersecurity threshold",
+        "description": "Voyager is a new OpenAI access program. Organizations \"must pass eligibility checks, meet geographic requirements, and agree to preview terms that impose restrictions beyond OpenAI's Usage Policies.\" OpenAI grants access \"on specific use cases\" through an application at `admin.openai.com/workspace/early-access`. GPT-Ada is the first Voyager model (system card published 2026-12-21). It \"meets the Critical threshold for cybersecurity and the High thresholds for biological and chemical capabilities and AI self-improvement.\" It is available \"in Codex, through the OpenAI API, and through partner platforms.\" On AWS, \"GPT-Ada is the first Voyager program model available on Amazon Bedrock\" (gated preview; \"access to the Voyager program is managed by OpenAI\"). OpenAI says GPT-Ada has its \"strongest safeguards yet,\" so this is not a lifted-guardrail program like Daybreak. Its system card reports 92.1% safe responses on the expected-cyber-refusal evaluation, compared with 97.5% for GPT-6.3 Astra. This figure comes from a summary of the system card and was not read verbatim. Not published: a model ID (API or Bedrock), whether access is granted per organization, project or user, and data retention or zero data retention (ZDR) terms. Bedrock has no GPT-Ada model card yet. New entities: Voyager enrollment per OpenAI organization and per AWS account, and the GPT-Ada model. AISPM should record which OpenAI organizations and Bedrock accounts can call GPT-Ada, and treat its use in Codex or agents with tool access as Critical-cyber-capability use. Once a model ID is published, add it to model inventory and to Bedrock IAM/SCP deny checks",
+        "source": "https://openai.com/index/voyager/",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Devin Local computer use controls any desktop application through one `Computer(*)` permission",
+        "description": "Devin Desktop 3.18.0 and later and Devin CLI let Devin Local \"control applications on your computer\" on macOS, Windows and Linux. It reads each app's accessibility tree and falls back to \"screenshots, mouse, and keyboard input.\" On macOS a signed \"Devin Computer Use\" helper app needs Accessibility and Screen Recording permissions (set up with `devin computer-use setup`). Windows needs no OS permission. Linux needs an X11 or Wayland session. Every action needs approval under the single scope `Computer(*)`, which covers all applications. Users can grant it \"once, for the session, or permanently.\" No per-app allow or deny list is documented. The only exclusions are Devin Desktop itself, OS security dialogs, and some system settings apps (for example macOS Privacy & Security, and Windows Task Manager and Registry Editor). The docs do not say whether computer use is on by default. The Devin Desktop enterprise controls page has no computer-use setting. Admins can only enforce `allow`/`ask`/`deny` permission rules for Devin Local, or turn off the Devin Local agent (off by default on Enterprise plans). New entities: the Devin Computer Use helper app and its macOS TCC grants, and `Computer(*)` permission rules. ENDPOINT should detect the helper app and its Accessibility and Screen Recording grants, read Devin Local permission settings, and flag a permanent `Computer(*)` allow, because then the agent can read and act in every open app (mail, chat, browsers with signed-in sessions) without asking",
+        "source": "https://docs.devin.ai/desktop/devin-local/computer-use",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      }
+    ]
+  },
+  {
     "date": "2026-12-21",
     "scan_time": "2026-12-21 09:52",
     "file": "report-2026-12-21.md",
@@ -488,40 +529,6 @@
         "description": "Claude Code v2.1.347 adds `inferenceIdpOidc` in managed settings, alongside `ANTHROPIC_BASE_URL`. People sign in through the company's OpenID Connect provider (an Entra public-client app with PKCE, or the Entra broker), and the user's token is sent as the Bearer credential to the customer's gateway or proxy. Claude Desktop has had the key since 2.7032.0. The docs warn: \"Your gateway, proxy, or server must check the token's audience (`aud`). Otherwise it accepts any token from your tenant.\" On Bedrock, a token-checking proxy is required because Bedrock does not accept the token. ENDPOINT should record which devices use IdP sign-in and to which gateway. AISPM should flag gateways that do not check `aud`, because any app token from the tenant then buys model access",
         "source": "https://claude.com/docs/third-party/claude-desktop/configuration#inferenceidpoidc",
         "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-14",
-    "scan_time": "2026-12-14 08:32",
-    "file": "report-2026-12-14.md",
-    "platforms": [
-      {
-        "name": "Claude Enterprise (Anthropic)",
-        "status": "changed",
-        "details": [
-          "**Live artifacts in Claude Desktop (Chat and Cowork)**: interactive pages that Claude saves on the user's computer. They open from the Artifacts view, call the user's connectors and can ask Claude. New admin keys: `liveArtifactsEnabled` (since 18.57950.0; off stops Claude making or changing them and stops existing ones from opening), `artifactsConnectorsEnabled` and `artifactsClaudeEnabled` (since 19.9903.0). Cowork replaced live artifacts with standard artifacts on 2026-08-19, but live artifacts made before that date still work, and organizations with customer-managed keys, zero data retention or HIPAA-ready configuration still get live artifacts. Source: https://claude.com/docs/third-party/claude-desktop/configuration#liveartifactsenabled",
-          "**Lock \"Always allow\" for MCP write tools**: new admin key `mcpWriteToolsAlwaysAllowEnabled` (since 19.9903.0). When off, people cannot choose \"Always allow\" for MCP tools not marked read-only, and approvals already saved for those tools stop applying. Scheduled tasks keep their approvals. It does nothing while `mcpPersistentAlwaysAllowEnabled` (default true) is off. Source: https://claude.com/docs/third-party/claude-desktop/configuration#mcpwritetoolsalwaysallowenabled"
-        ],
-        "tier": "primary"
-      }
-    ],
-    "findings": [
-      {
-        "severity": "MEDIUM",
-        "title": "Claude Desktop live artifacts: local interactive pages that call connectors and Claude",
-        "description": "Live artifacts are saved on the user's computer, open from the Artifacts view, and call connectors and Claude. They ask at each connector call only when persistent approvals (`mcpPersistentAlwaysAllowEnabled`) are off. They can be shared by link with anyone in the organization, and a shared artifact runs with the viewer's connectors and data, not the author's; the help article warns to open shared artifacts only from people you trust. That makes a shared live artifact a path for one user's page to act through a colleague's connectors. Three admin keys govern them: `liveArtifactsEnabled`, `artifactsConnectorsEnabled` (when off, each connector call fails) and `artifactsClaudeEnabled`. ENDPOINT should inventory live artifacts per device as a local entity that holds connector access, and read the three keys from the managed configuration (MDM profile, local config file or Enterprise Admin Console). Posture gap: live artifacts made in Cowork before 2026-08-19 still run, and CMEK, zero data retention and HIPAA-ready organizations still create new ones",
-        "source": "https://support.claude.com/en/articles/14729249-use-live-artifacts-in-claude-cowork",
-        "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Claude Desktop \"Always allow\" for MCP write tools is now an admin setting",
-        "description": "`mcpWriteToolsAlwaysAllowEnabled` lets admins stop people from saving \"Always allow\" for MCP tools that are not marked read-only, in Chat and Cowork. Turning it off also voids approvals already saved for those tools, but scheduled tasks keep theirs. It works only while `mcpPersistentAlwaysAllowEnabled` (default true) is on. AISPM should read both keys and flag deployments where write tools can be approved permanently, and flag scheduled tasks that still hold write-tool approvals after the lock",
-        "source": "https://claude.com/docs/third-party/claude-desktop/configuration#mcpwritetoolsalwaysallowenabled",
-        "module": "AISPM",
         "action": "New Coverage Required"
       }
     ]

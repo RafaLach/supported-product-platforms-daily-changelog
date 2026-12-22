@@ -1,0 +1,13 @@
+Scan 2026-12-22 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-21. 2 findings (OpenAI Voyager/GPT-Ada; Devin Local computer use). Raw fetches in logs/raw-1222/; scripts logs/*1222.sh made by logs/mk1222.sh (now also copies sdiff/txtall and anthrn .py). New: retry1222.sh (re-fetch timed-out feeds), chk1222.sh (new AWS RSS titles + term counts).
+AgentCore API unchanged, 81 ops. Desktop 3P config: 165 keys (unchanged).
+
+PER-SOURCE NEWEST:
+  Anthropic API release notes newest 12-21 (Opus 5.6 / Sonnet 5.6, schema_enforcement_failed, Academy Admin API). claude.com/changelog newest 12-21. Anthropic news newest 12-21/22 (policy). Claude Code CHANGELOG unchanged.
+  AWS RSS: 16 new titles incl. Claude 5.6, Daybreak Red GPT-6.2 Cyber, OpenAI Voyager/GPT-Ada (12-21). Bedrock doc history newest 12-21 (Claude 5.6).
+  OpenAI: SDKs (py v3.74.1, node v7.80.0), API changelog, Codex changelog unchanged.
+  Devin Desktop newest 3.18.2 (12-21, computer use). Devin cloud newest 12-21.
+  Kiro, Cursor, Dia, Gemini Enterprise, Vertex, Amazon Q: no new items. Perplexity: models only.
+  Microsoft Learn pages, Graph RSS (to 11-10), Agent 365 blog (newest 12-16): no content change.
+
+WATCH NEXT: GPT-Ada model ID / Bedrock model card (model-card-openai-gpt-ada?); Devin Desktop controls page for a Computer(*) admin setting. Plus items carried from _scan_state_2026-12-20.txt.
