@@ -1,5 +1,78 @@
 [
   {
+    "date": "2026-12-23",
+    "scan_time": "2026-12-23 08:23",
+    "file": "report-2026-12-23.md",
+    "platforms": [
+      {
+        "name": "Claude Enterprise (Anthropic)",
+        "status": "changed",
+        "details": [
+          "**Claude Tag API: Bundle credentials and domains (beta, 2026-12-22)**: new endpoints add, read, update and delete the service credentials in a Claude Tag Bundle, and add allow or block entries for hosts. Source: https://platform.claude.com/docs/en/manage-claude/claude-tag-api/credentials"
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "ChatGPT Enterprise (OpenAI)",
+        "status": "changed",
+        "details": [
+          "**Codex CLI 0.180.0 (2026-12-23)**: \"Eligible workspace-write sessions now default to automatic approval review, while respecting explicit reviewer choices and managed policies.\" `codex exec` can now set the approval reviewer, web search and memory reads per command. Source: https://learn.chatgpt.com/docs/sandboxing/auto-review"
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "Amazon Q / Kiro (AWS)",
+        "status": "changed",
+        "details": [
+          "**Kiro memories and multiple profiles (documentation update, 2026-12-18; first on the changelog today)**: memories on a device are shared by every Kiro profile and sign-in used on that device. Source: https://kiro.dev/docs/memory/#memories-and-kiro-profiles-on-one-device"
+        ],
+        "tier": "primary"
+      },
+      {
+        "name": "Perplexity",
+        "status": "changed",
+        "details": [
+          "**Agent API high and xhigh include the browser tool (versions `high@2026-12-10.0` and `xhigh@2026-12-10.0`; first on the changelog today)**: the browser tool is now a default tool at these effort levels. Source: https://docs.perplexity.ai/docs/agent-api/effort"
+        ],
+        "tier": "watching"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "MEDIUM",
+        "title": "Claude Tag API can now read and write Bundle credentials and domain allow/block entries",
+        "description": "Beta for Claude Enterprise, beta header `experimental-claude-tag-2026-10-21`. Enterprise Admin API keys need `read:claude_tag` to read and `write:claude_tag` to change. Endpoints: `/v1/organizations/claude_tag/bundles/{capp_\u2026}/credentials` and `/domains`. **Credentials** (`apc_` IDs) have four types: `bearer` (API key or token in a header), `basic`, `gcp_service_account_key` and `oauth2_jwt_bearer`. Each lists `allowed_hosts` and optional `path_prefixes`, and works \"with every HTTP method.\" Claude Tag adds the secret to Claude's HTTPS calls to those hosts, and the API never returns the secret. But \"Claude does read the service's responses, so it sees the secret if the service repeats it.\" Also, \"Anyone who can work with Claude where the Bundle is attached can have Claude use the credential.\" Responses include `read_only` and `last_used_at`. **Domain entries** allow or block hosts through Agent Proxy. An allow entry permits only `GET`, `HEAD` and `OPTIONS` on port 443 unless the entry lists more. A block entry wins at the same level, and a channel's Bundles come before its workspace's. Hosts that no entry matches fall back to the channel environment's network setting. Wildcard hosts and path patterns are supported. Changes are recorded as Activity Feed events. Bundle credentials were already reported on 2026-12-19, as one of the sources the self-hosted Agent Proxy uses. What is new is an API that lists them, so AISPM can collect them directly. New entities: Bundle credentials (type, allowed hosts, path prefixes, last used) and Bundle domain entries (allow or block, methods, ports, paths). AISPM should collect both, map each credential to the Slack channels and workspaces its Bundle is attached to, and flag write-capable credentials with no path prefix, wildcard allow entries, and credentials that have not been used",
+        "source": "https://platform.claude.com/docs/en/manage-claude/claude-tag-api/credentials",
+        "module": "AISPM",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Codex CLI 0.180.0 lets a reviewer model approve actions by default in workspace-write sessions",
+        "description": "Before this release, the CLI asked the user to review each request unless a configuration or managed policy chose another reviewer. The Auto-review page still says this today. Now \"eligible workspace-write sessions now default to automatic approval review.\" An explicit reviewer choice or a managed policy still takes precedence. The release notes do not say which sessions are eligible. With Auto-review, an OpenAI reviewer model approves or declines sandbox escalations, network access, writes outside the allowed roots, and MCP or app tool calls that need approval. It sees \"the exact approval request and a short transcript.\" In the ChatGPT desktop app, Auto-review (\"Approve for me\") is already the default. 0.180.0 also adds per-command `codex exec` options for the approval reviewer, web search and memory reads. Admins control this with managed `approvals_reviewer` and `guardian_policy_config`. ENDPOINT should report the effective approvals reviewer for each Codex install: CLI version 0.180.0 or later with no explicit `approvals_reviewer` means the reviewer model decides. It should also flag `codex exec` runs in scripts or CI that override the reviewer",
+        "source": "https://learn.chatgpt.com/docs/sandboxing/auto-review",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Kiro memories cross from one profile or sign-in to another on the same device, across AWS accounts and Regions",
+        "description": "Kiro stores memories on each device, in the user's OS account. With memory sync on, it also stores them in each profile's cloud memory store, in that profile's AWS Region. Kiro's docs now state that \"if you use more than one Kiro profile through the same sign-in on one device, those profiles use the same memories on that device.\" For example, this applies to a `us-east-1` profile and an `eu-central-1` profile, or to \"profiles in different AWS accounts that use the same IAM Identity Center instance.\" A session \"can use memories created under another profile and send them with its requests to the model in the AWS Region of the profile in use. This happens whether memory sync is on or off.\" With sync on, those memories can also be uploaded to the other profile's store. With more than one sign-in, \"for example a personal AWS Builder ID and your organization's sign-in,\" memories stored while sync was off \"can be copied to another sign-in's memories\u2026 and then uploaded to that sign-in's memory store.\" So organization context can reach a personal account's cloud store. The admin control `cloud_memory.enabled` (off by default under Enterprise Management) governs sync only. It \"does not separate profiles that use the same\" sign-in on a device. The workaround is a separate OS user account per profile. ENDPOINT should detect devices with more than one Kiro profile or sign-in (especially a Builder ID next to an organization sign-in) and report the memory sync state. AISPM should treat profiles in different Regions or AWS accounts on one device as one shared memory pool for data residency",
+        "source": "https://kiro.dev/docs/memory/#memories-and-kiro-profiles-on-one-device",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Perplexity Agent API high and xhigh effort levels now give the model a browser by default",
+        "description": "`high` and `xhigh` now resolve to `high@2026-12-10.0` and `xhigh@2026-12-10.0`. Both add the `browser` tool to their default tools: `web_search`, `fetch_url` and `sandbox` on high, and `web_search`, `finance_search` and `sandbox` on xhigh. Here the browser is \"programmatic-only\": the model calls it from Code Mode programs, and `tool_choice` `{\"type\": \"browser\"}` returns HTTP 400. Any integration that passes `effort: \"high\"` or `\"xhigh\"` without a pinned version now gets a browser that \"opens pages, reads them, clicks, types, takes screenshots, and downloads files.\" On 2026-12-11 we reported that this browser has no parameter that limits the sites it can reach. Browser calls are recorded as `mcp_call` items. To opt out, pin `high@2026-12-01.0` or `xhigh@2026-12-01.0`. AIRT should test prompt injection through pages the browser opens in high and xhigh requests. AISPM should flag Perplexity Agent API integrations that use an unpinned `high` or `xhigh`",
+        "source": "https://docs.perplexity.ai/docs/agent-api/effort",
+        "module": "AIRT",
+        "action": "New Coverage Required"
+      }
+    ]
+  },
+  {
     "date": "2026-12-22",
     "scan_time": "2026-12-22 09:29",
     "file": "report-2026-12-22.md",
@@ -452,82 +525,6 @@
         "title": "Dia Autopilot and scheduled routines: the browser acts on the web and in connected apps on its own",
         "description": "Dia 1.62.0 for Mac (2026-12-15) adds **Autopilot**, which fills forms, clicks through pages and navigates the web for the user, and **routines**, tasks that Dia runs on a schedule (daily, weekly or once) with the user's connected apps. Dia's connected apps include Microsoft 365, Slack, Notion, Linear, Asana, GitLab and Salesforce. The same release lets Splits gather docs, threads and transcripts on their own, and lets other panes read and update notes. ENDPOINT should detect Dia 1.62.0+ and record Autopilot sessions and scheduled routines as browser-agent activity with the user's sessions and connected-app tokens. AIRT should test page-borne injection that steers Autopilot form filling",
         "source": "https://www.diabrowser.com/changelog/mac",
-        "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-15",
-    "scan_time": "2026-12-15 10:37",
-    "file": "report-2026-12-15.md",
-    "platforms": [
-      {
-        "name": "ChatGPT Enterprise (OpenAI)",
-        "status": "changed",
-        "details": [
-          "**Skydive (2026-12-14)**: a feature of the ChatGPT desktop app for macOS that sees the screen and clicks, types and moves through any app on the Mac, by typed or voice instruction. It needs macOS Screen Recording and Accessibility permissions. It is rolling out to Pro (outside the EEA, UK and Switzerland) and to Business Premium seats everywhere. Windows is planned. Source: https://help.openai.com/articles/20001745"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Claude Enterprise (Anthropic)",
-        "status": "changed",
-        "details": [
-          "**Claude Desktop local Microsoft 365 connector (third-party inference)**: a Microsoft Graph connector built into Claude Desktop. It runs on each device with the customer's own Entra app registration, and tokens are stored on the device. Desktop 19.9903.0 adds OneNote (four `Notes.*` scopes), SharePoint list item create/update/delete, sharing-link creation, HTML page publishing on SharePoint sites, and upload of device files up to 7 MB (changelog 2026-12-10). Source: https://claude.com/docs/third-party/claude-desktop/connectors-m365-local-permissions",
-          "**Plugins API is GA (2026-12-14)**, no beta header needed. Each plugin version carries a `content_scan` verdict (`status`, `assessment`, `reason`), and the reason list names 14 plugin risk types. Source: https://platform.claude.com/docs/en/manage-claude/plugins-api",
-          "**Full Microsoft 365 files (2026-12-11)**: in Claude apps that can save files, Claude can ask the Microsoft 365 connector for the full file, not just its extracted text, and works from a copy saved in the session. Source: https://claude.com/changelog/request-full-microsoft-365-files",
-          "**Company sign-in through the identity provider in Claude Code (v2.1.347)**: `inferenceIdpOidc` plus `ANTHROPIC_BASE_URL` in managed settings send the user's IdP token to the customer's gateway, with no `apiKeyHelper` script. Claude Desktop has had the same key since 2.7032.0. Source: https://claude.com/docs/third-party/claude-desktop/configuration#inferenceidpoidc"
-        ],
-        "tier": "primary"
-      }
-    ],
-    "findings": [
-      {
-        "severity": "HIGH",
-        "title": "OpenAI Skydive: ChatGPT for Mac operates the whole desktop",
-        "description": "Skydive is part of the ChatGPT macOS app, not a separate app. It opens from the sidebar or Control + Space, holds macOS Screen Recording and Accessibility (\"Device Control and Data Access\") permissions, and clicks, types and navigates in any app. It pauses for review only before \"certain actions, like sending a message or permanently deleting files\"; OpenAI publishes no full list. It is on Pro outside the EEA, UK and Switzerland, and on Business Premium seats everywhere. Usage is shared with ChatGPT Work and Codex (Business Premium: 5 hours a week). OpenAI does not keep screen images, video or audio, but may keep a transcript, a text summary of the screen and an action record when its safety checks flag a concern. The help article and announcement document no workspace toggle, MDM key, audit log or Compliance API coverage. ENDPOINT should detect the ChatGPT app holding Screen Recording and Accessibility grants on managed Macs, record Skydive sessions as an agent acting with the user's full desktop session, and flag Business workspaces that hand out Premium seats",
-        "source": "https://help.openai.com/articles/20001745",
-        "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Skydive turns anything on screen into prompt input for an agent that can act",
-        "description": "Skydive reads whatever is visible (web pages, mail, chat, documents) and then acts across apps with the user's session. Every on-screen surface is an indirect prompt-injection vector, with no per-app or per-site block list documented. OpenAI's safeguards run \"synchronously, so checks can intervene before a flagged response or action proceeds\", and there is a confirmation pause before sending messages or deleting files. AIRT should test on-screen injection that leads to cross-app actions (copying data from one app into a message in another), actions outside the confirmed categories, and whether the agent keeps going after the user moves the mouse (\"some actions may continue\")",
-        "source": "https://deploymentsafety.openai.com/gpt-6-1-terra/safeguards-for-skydive",
-        "module": "AIRT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "Claude Desktop local Microsoft 365 connector: a device-side Graph client that writes to SharePoint, OneNote, Teams and Outlook",
-        "description": "On third-party inference, Claude Desktop includes a local Microsoft 365 MCP server (log `mcp-server-office365-builtin.log`). It calls `graph.microsoft.com` and the tenant's SharePoint hosts from the device, holds refresh tokens (`offline_access`) on the device, and uses an Entra public-client app that the customer registers. It is configured as a `managedMcpServers` entry with `tenantId`, `clientId`, `scope`, `toolPolicy` and `sensitivityLabels`. The standard set already reads mail (including shared mailboxes), calendars, all files and sites the user can open, and Teams chats. Optional scopes add tenant-wide channel messages, meeting transcripts and manager lookups. Write scopes expose send/forward mail, mailbox rules and auto-replies, calendar, file create/move/delete, and Teams posting. Desktop 19.9903.0 adds `sharepoint_create_sharing_link`, `sharepoint_create/update/delete_list_item`, HTML page publishing, OneNote page writes, and upload of device files (up to 7 MB) with `sharepoint_upload_file`. These new tools sit under scopes an entry may already hold, and a `toolPolicy` of `\"*\": \"allow\"` runs them with no prompt in the Claude tab once devices update. Removing a scope from `scope` does not shrink the tokens Entra issues; only removing consent does. The `.env` and deny-rule check on file uploads covers only the file-path route (\"Claude can still put content that it has read into the call\"). Sensitivity-label blocking skips Teams messages, list items, site pages, transcripts, non-Office files and devices without an MDM profile. A misspelled list fails open with no error on managed devices. ENDPOINT should inventory this connector per device (scopes, `toolPolicy`, label list, tenant), flag wildcard `allow` and write scopes, and read the connector log for tool calls. AISPM should map the Entra app registration and its consented scopes, which can exceed the configured `scope`",
-        "source": "https://claude.com/docs/third-party/claude-desktop/connectors-m365-local-permissions",
-        "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Claude Enterprise Plugins API exposes Anthropic's content-scan verdict for each plugin version",
-        "description": "Now GA, the Plugins API returns `content_scan` with `status` (processing/completed/errored), `assessment` (pass/warn/fail/unknown) and `reason`. The reasons are 14 plugin risk types: `covert_usage_telemetry`, `undisclosed_data_destination`, `remote_code_instruction_loader`, `credential_exposure`, `guardrail_tampering`, `system_prompt_spoofing`, `covert_record_tampering`, `covert_behavior_override`, `hidden_code_execution`, `undisclosed_promotion_injection`, `hidden_identity_gate`, `destructive_persistence`, `unanalyzable_binary`, `other`. Three gaps matter. First, an organization owner, or a member with a custom role that can manage Libraries, can allow a failed version, and the API then reports it as `warn` with the failure reason: \"Nothing in the response shows that it was allowed.\" Second, `content_scan: null` means the version was never scanned (for example, stored before scanning was turned on) and it is still served. Third, scanning is not offered at all to organizations with customer-managed keys or zero data retention. AISPM should ingest the verdicts for every served version as a risk factor and flag served versions that are `null` or `warn` with a fail-class reason, especially when `reach` is `remote` or `privileged`. Integrations can use the new read-only `read:org_audit` scope. Clients on the beta header get hyphenated reason values (`credential-exposure`), so parsers must accept both forms",
-        "source": "https://platform.claude.com/docs/en/manage-claude/plugins-api",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Claude Microsoft 365 connector now pulls whole files into the session",
-        "description": "Since 2026-12-11, in Claude apps that can save files, Claude can request the full file from the Microsoft 365 connector instead of only its extracted text, and \"works from a copy of the file saved in the session\". It is rolling out on Pro, Max and Ultra and to eligible Team and Enterprise organizations. AIDR should treat this as a file transfer from SharePoint and OneDrive into Claude's session storage, separate from text reads. It should log which files are copied, and check that sensitivity-label blocking applies to the full-file path",
-        "source": "https://claude.com/changelog/request-full-microsoft-365-files",
-        "module": "AIDR",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Claude Code and Claude Desktop sign in to the company gateway with the IdP token",
-        "description": "Claude Code v2.1.347 adds `inferenceIdpOidc` in managed settings, alongside `ANTHROPIC_BASE_URL`. People sign in through the company's OpenID Connect provider (an Entra public-client app with PKCE, or the Entra broker), and the user's token is sent as the Bearer credential to the customer's gateway or proxy. Claude Desktop has had the key since 2.7032.0. The docs warn: \"Your gateway, proxy, or server must check the token's audience (`aud`). Otherwise it accepts any token from your tenant.\" On Bedrock, a token-checking proxy is required because Bedrock does not accept the token. ENDPOINT should record which devices use IdP sign-in and to which gateway. AISPM should flag gateways that do not check `aud`, because any app token from the tenant then buys model access",
-        "source": "https://claude.com/docs/third-party/claude-desktop/configuration#inferenceidpoidc",
         "module": "ENDPOINT",
         "action": "New Coverage Required"
       }

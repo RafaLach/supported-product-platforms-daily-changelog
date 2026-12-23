@@ -1,0 +1,15 @@
+Scan 2026-12-23 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-22. 4 findings (Claude Tag API Bundle credentials + domains; Codex CLI 0.180.0 auto-review default for workspace-write; Kiro memories shared across profiles/sign-ins on one device; Perplexity high/xhigh default browser tool). Raw fetches in logs/raw-1223/; scripts logs/*1223.sh made by logs/mk1223.sh (now also copies retry and chk). New: graphnew1223.sh (Graph RSS item-level diff; python -I inline/script calls need approval, use bash).
+AgentCore API unchanged, 81 ops. Graph RSS 2,823 items (unchanged; newest item 11-10).
+
+PER-SOURCE NEWEST:
+  Anthropic API release notes newest 12-22 (Claude Tag credentials/domains, Resumable Messages beta, cost-report nulls). claude.com/changelog newest 12-21. Claude Code CHANGELOG 2.1.357 (bug fixes only).
+  AWS RSS: 8 new titles, none AI. Bedrock doc history, Amazon Q histories unchanged. AgentCore RN: CLI 1.2.0 ContainerLocal, PUBLIC EFS/S3 Files GA, Starter Toolkit archived.
+  OpenAI: SDK python v3.76.1, node v7.82.1 (12-23). Codex CLI 0.180.0 (12-23). API changelog no new dated entries.
+  Kiro IDE 1.7.76 (12-22); General "Memories and Multiple Kiro Profiles" (12-18). Devin cloud newest 12-22. Perplexity: high/xhigh@2026-12-10.0 entry + medium revert 12-22.
+  Cursor, Dia, Gemini Enterprise, Microsoft Learn pages, Agent 365 blog: no new items. Vertex HTML back-filled Workbench Nov entries (no new surface).
+
+WATCH NEXT:
+  * Codex Auto-review page: does it define "eligible" workspace-write sessions for the 0.180.0 CLI default?
+  * Anthropic nav items never read: Transparency log (beta, EFS), Promptable offerings, Sign users in with Claude, Prefix checks (refusals).
+  * GPT-Ada model ID / Bedrock model card; Devin Desktop controls for Computer(*). Plus items carried from _scan_state_2026-12-20.txt.
