@@ -1,0 +1,16 @@
+Scan 2026-12-24 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-23. 2 findings (Claude Desktop strictPluginOnlyCustomization key + managedMcpServers implicit block ends 2027-01-06; inferenceGatewayAutoModeServerChecks off ignored after built-in check ends 2027-02-16, non-Auto modes send safeguards for browser actions). Raw fetches in logs/raw-1224/; scripts logs/*1224.sh made by logs/mk1224.sh (now also copies graphnew). Ad-hoc: quick1224*.sh, docs1224.sh. Bash for-loops, ';' chains, cd+redirect and python need approval: put multi-step work in a script file and run `bash <script>`.
+AgentCore API unchanged, 81 ops. Graph RSS 2,840 items (unchanged).
+Claude Desktop 3P config: raw-1224/doc_d3pcfg.md (diff next scan against this copy, not raw-1222). cache/claude_desktop_3p_config_keys.txt refreshed.
+
+PER-SOURCE NEWEST:
+  Anthropic API release notes newest 12-22 (unchanged). claude.com/changelog newest 12-21. Claude Code CHANGELOG 2.1.358 (fix only).
+  AWS RSS: 16 new titles, none AI. Bedrock doc history 12-23 (EU CRIS Fable/Mythos 5.2). Amazon Q histories, AgentCore RN/API unchanged.
+  OpenAI: SDK python v3.76.1, node v7.82.1. Codex CLI 0.180.0 (page shrank, no new entries). API changelog no new entries.
+  Perplexity 12-23: Search images/videos endpoints, Seedance 2.6, limits. Kiro, Dia, Cursor, Devin/Windsurf, Gemini Enterprise, Vertex, MS Learn, Agent 365: no new items.
+
+WATCH NEXT:
+  * Claude Desktop: does strictPluginOnlyCustomization gain effect for skills/agents/hooks? Watch the 2027-01-06 managedMcpServers cutoff and the 2027-02-16 built-in Auto check end.
+  * Codex Auto-review page: still no definition of "eligible" workspace-write sessions for CLI 0.180.0.
+  * Anthropic pages now read (do not re-read unless changed): access-transparency-log, promptable-offerings, prefix-checks. Not yet read: promptable-offerings/requirements, sign-in-with-claude-connections.
+  * GPT-Ada model ID / Bedrock model card; Devin Desktop controls for Computer(*). Plus items carried from _scan_state_2026-12-20.txt.

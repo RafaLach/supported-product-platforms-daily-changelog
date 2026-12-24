@@ -1,5 +1,39 @@
 [
   {
+    "date": "2026-12-24",
+    "scan_time": "2026-12-24 09:30",
+    "file": "report-2026-12-24.md",
+    "platforms": [
+      {
+        "name": "Claude Enterprise (Anthropic)",
+        "status": "changed",
+        "details": [
+          "**Claude Desktop key `strictPluginOnlyCustomization` (since Desktop 19.56994.0; first in the configuration reference between 12-22 and 12-24)**: set to `[\"mcp\"]` to stop MCP servers from repository `.mcp.json` files, sub-agent files and users' Claude Code files. Today a `managedMcpServers` entry has the same effect, until January 6, 2027 at the earliest. Source: https://claude.com/docs/third-party/claude-desktop/configuration#strictpluginonlycustomization",
+          "**`inferenceGatewayAutoModeServerChecks` deprecated in favor of Allow Auto mode**: once the built-in check ends on February 16, 2027, Desktop 19.9903.1 or later ignores off, and other modes can send the `safeguards` session details too, for browser actions. Source: https://claude.com/docs/third-party/claude-desktop/gateway-auto-mode#keep-auto-mode-working-after-the-built-in-safety-check-ends"
+        ],
+        "tier": "primary"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "MEDIUM",
+        "title": "Claude Desktop admins get a key that blocks repository and user MCP servers in Claude Code, and the implicit block it replaces ends January 6, 2027",
+        "description": "New Admin Console key `strictPluginOnlyCustomization` (Workspace section, since Claude Desktop 19.56994.0). Values: any of `skills`, `agents`, `hooks`, `mcp`, but \"Only `[\"mcp\"]` has an effect.\" With it, \"Claude Code connects no server from a repository's `.mcp.json` or sub-agent files, or from a user's Claude Code files. Servers that users add in this app still connect\", and plugins' servers still run. The page also says: \"A server in `managedMcpServers` does the same until January 6, 2027, at the earliest. Before then, update all devices to a version with this key, then set it.\" So any organization that set `managedMcpServers` and relies on that to block a repository's `.mcp.json` will lose that block after the cutoff, unless every device runs 19.56994.0 or later and the new key is set. Claude Code already had a managed setting of the same name (its CHANGELOG has fixes for it). What is new is the Claude Desktop Admin Console key and the end date of the implicit block. ENDPOINT should report, for each device, the Claude Desktop version, whether `managedMcpServers` is set, and whether `strictPluginOnlyCustomization` includes `mcp`. It should flag devices that have `managedMcpServers` but not the new key, or a version earlier than 19.56994.0, and repositories with a `.mcp.json` opened on those devices",
+        "source": "https://claude.com/docs/third-party/claude-desktop/configuration#strictpluginonlycustomization",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Claude Desktop will send Auto mode session details to the gateway provider even with server checks off, and from other modes for browser actions",
+        "description": "`inferenceGatewayAutoModeServerChecks` makes requests carry an `anthropic-beta` value and a `safeguards` field with \"session details such as rules, folder paths and a user name\" so the gateway's provider checks risky actions. It is now \"deprecated in favor of **Allow Auto mode**.\" While off, a built-in check reviews risky actions \"until Anthropic ends it. Apps then ignore off for those.\" And: \"Once that check ends, wherever Auto mode is allowed, other modes can send them too, for browser actions.\" The Auto mode gateway guide dates the end: \"Claude Code's built-in safety check ends on February 16, 2027, at 10 AM Pacific Time (18:00 UTC), for all organizations.\" After that, \"Claude Desktop 19.9903.1 or later asks your provider for the review even on devices where **Server-side Auto mode checks** is off\", except for the review of Manual-mode shell commands. The configuration page no longer lists the HTTP status codes that make Auto fall back to the built-in check, and now says: \"Without the built-in check, a dropped result can block safe actions.\" On 2026-12-09 we reported the `safeguards` field and that the key defaults to on. What is new: from February 16, 2027, turning the key off no longer keeps session details from the provider (only turning off Allow Auto mode does), and modes other than Auto will send these details for browser actions. AIDR should treat the `safeguards` field (folder paths, user name, rules) as user data in Claude Desktop traffic to third-party gateways, including from non-Auto modes. ENDPOINT should report devices where Auto mode is allowed, the gateway is a third party, and the version is 19.9903.1 or later",
+        "source": "https://claude.com/docs/third-party/claude-desktop/gateway-auto-mode#keep-auto-mode-working-after-the-built-in-safety-check-ends",
+        "module": "AIDR",
+        "action": "New Coverage Required"
+      }
+    ]
+  },
+  {
     "date": "2026-12-23",
     "scan_time": "2026-12-23 08:23",
     "file": "report-2026-12-23.md",
@@ -451,81 +485,6 @@
         "description": "The Package Management API was reported on 2026-08-10. In December 2026 Microsoft added two beta `agentUsage` functions (preview, Agent 365 license, `Reports.Read.All`): `GET /beta/copilot/admin/catalog/packages/{id}/agentUsage` returns the users of one Copilot package with activity counts and reporting windows, and `GET /beta/copilot/admin/catalog/packages/agentUsage?userid={id}` returns the agents one user used. The reports distinguish an unavailable count from a measured zero. There is no tenant-wide aggregate, and a missing `userid` does not return all users. Microsoft also documented the v1.0 `restore` action, which brings back a soft-deleted package by its title ID. AISPM should use the per-package report to attach real users and activity to each inventoried Copilot agent (which shows unused and widely used agents), and watch for restored packages, which reappear in inventory",
         "source": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/api/admin-settings/package/copilotpackagedetail-agentusage",
         "module": "AISPM",
-        "action": "New Coverage Required"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-16",
-    "scan_time": "2026-12-16 08:23",
-    "file": "report-2026-12-16.md",
-    "platforms": [
-      {
-        "name": "Microsoft Copilot Studio",
-        "status": "changed",
-        "details": [
-          "**Customer Conversation harness (preview October 2026, GA November 2026)**: a third agent harness for customer-facing speech and chat. Agents have sub-agents, connected agents (for example Azure AI Foundry agents), prebuilt contact-center tools (**Escalate** to Teams Phone, email or a live agent, and **Biometric Authentication** of callers), Foundry IQ knowledge, and Speech and Chat channels. They can be built in Copilot Studio or in the separate **Microsoft Contact Center Intelligence portal**, and only the portal connects them to a live contact center. Source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview-customer-conversation"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Claude Enterprise (Anthropic)",
-        "status": "changed",
-        "details": [
-          "**API tracing extended (2026-12-15 and 12-16)**: spans now cover the OpenAI-compatible endpoint `POST /v1/chat/completions` (with prompts and responses under Full content), every request the API sends to MCP servers (`initialize`, `tools/list`, `tools/call`), the advisor tool's model calls, and Managed Agents compactions. Tracing is now also on Claude Models on Google Cloud (Anthropic managed). Source: https://platform.claude.com/docs/en/manage-claude/opentelemetry/api",
-          "**MCP event subscriptions in Claude Code (beta, v2.1.345+)**: Claude subscribes to events pushed by an MCP server and starts working when one arrives. Source: https://code.claude.com/docs/en/mcp#mcp-events",
-          "**Claude Desktop admin keys `mcpFileUploadsEnabled` and `mcpFileDownloadsEnabled` (since 19.28495.0)**: file transfer between sessions and managed MCP servers. Source: https://claude.com/docs/third-party/claude-desktop/configuration#mcpfileuploadsenabled"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Dia Browser",
-        "status": "changed",
-        "details": [
-          "**Autopilot and routines (Dia 1.62.0, 2026-12-15)**: Autopilot fills forms, clicks through pages and navigates the web for the user. Routines run a task on a schedule (daily, weekly or once) with the user's connected apps. Source: https://www.diabrowser.com/changelog/mac"
-        ],
-        "tier": "watching"
-      }
-    ],
-    "findings": [
-      {
-        "severity": "HIGH",
-        "title": "Copilot Studio Customer Conversation harness: contact-center agents with caller biometrics, live-agent escalation and a second authoring portal",
-        "description": "This is a new agent type next to the standard and Microsoft Copilot harnesses. It went to preview in October and GA in November, and we never reported it. A primary agent holds instructions, knowledge, tools, skills, **sub-agents** (which share its configuration and ALM) and **connected agents** (for example agents hosted in Azure AI Foundry, which keep their own configuration). Prebuilt tools include **Escalate** (hand-off to Teams Phone, email or a live agent through Customer Engagement) and **Biometric Authentication** for callers. Knowledge can come from Foundry IQ. Agents deploy to **Speech** and **Chat** channels. Speech channels don't support end-user sign-in, so speech callers are anonymous to the agent. Agents can be authored in Copilot Studio or in the separate **Microsoft Contact Center Intelligence portal**, and only the portal can connect an agent to a live contact center. Usage bills as Copilot Credits. AISPM should inventory these agents as their own type, including agents created in the Contact Center Intelligence portal. It should map the sub-agent and connected-agent graph (including cross-service Foundry agents), the escalation targets and the use of biometric authentication, and flag public speech channels reaching agents with write tools or sensitive knowledge",
-        "source": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview-customer-conversation",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Claude API tracing now exports OpenAI-compatible endpoint content, MCP server traffic and advisor calls",
-        "description": "Telemetry destinations were reported on 2026-10-20. On 2026-12-15 their scope grew in three ways. First, requests to the OpenAI-compatible endpoint `POST /v1/chat/completions` get an `anthropic.chat.completions.create` span, and a destination set to **Full content** also receives their prompts and responses. An existing destination starts exporting this content with no admin change. Second, every request and notification the API sends to MCP servers (`initialize`, `tools/list`, `tools/call`) on the Messages API and in Managed Agents gets an **MCP client span**, and the `traceparent` that the server receives references it. Third, on 2026-12-16 the advisor tool's calls to its model get an `anthropic.model_request` span, and compaction usage moved from the compaction span to its model-request spans. Tracing is also now on Claude Models on Google Cloud (Anthropic managed), where the Google Cloud role `roles/claude.admin` opens the Console to add destinations, and Google Cloud credentials work with the Admin API. AIDR can use the MCP client spans to tie MCP server calls to the model request that made them, and should update parsers for the moved compaction usage. AISPM should inventory destinations on Google Cloud orgs too, and treat Full content destinations as now also covering OpenAI-compatible traffic",
-        "source": "https://platform.claude.com/docs/en/manage-claude/opentelemetry/api",
-        "module": "AIDR",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Claude Code MCP event subscriptions: MCP servers can start agent work with no user prompt",
-        "description": "Claude Code v2.1.345+ can subscribe to events from an MCP server (for example `build.finished`). When one arrives, Claude acts on it with the session's current permissions. The docs warn: \"An event can contain text that other people wrote to steer Claude ... Claude can act on an event with your current permissions while you're away.\" It is opt-in: `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1`, a claude.ai sign-in on Pro, Max or Ultra, a local interactive session with Code Mode off, no LLM gateway, a model that supports auto mode, and an HTTP or stdio server on MCP protocol revision 2026-07-28. Subscriptions are refused in `bypassPermissions` and `dontAsk` modes. AIRT should test event payloads as an injection vector that reaches an unattended session. ENDPOINT should detect the environment variable and active subscriptions (listed in `/tasks`)",
-        "source": "https://code.claude.com/docs/en/mcp#mcp-events",
-        "module": "AIRT",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Claude Desktop admin keys allow file uploads to and downloads from managed MCP servers",
-        "description": "Two new booleans since Desktop 19.28495.0, settable in the Admin Console, cover the `http` entries of `managedMcpServers`. `mcpFileUploadsEnabled` lets Claude send a session's files to the server's host, or to a host named in `coworkEgressAllowedHosts` with no wildcard (\"Risk: The server can keep the files.\"). `mcpFileDownloadsEnabled` saves files that the server's tools return so Claude and the user can open them, with no separate prompt for the user (\"a hostile server can hide instructions in them\"). The reference shows no default value for either key. AISPM should read both keys per managed configuration and flag uploads enabled for MCP servers outside the organization",
-        "source": "https://claude.com/docs/third-party/claude-desktop/configuration#mcpfileuploadsenabled",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "HIGH",
-        "title": "Dia Autopilot and scheduled routines: the browser acts on the web and in connected apps on its own",
-        "description": "Dia 1.62.0 for Mac (2026-12-15) adds **Autopilot**, which fills forms, clicks through pages and navigates the web for the user, and **routines**, tasks that Dia runs on a schedule (daily, weekly or once) with the user's connected apps. Dia's connected apps include Microsoft 365, Slack, Notion, Linear, Asana, GitLab and Salesforce. The same release lets Splits gather docs, threads and transcripts on their own, and lets other panes read and update notes. ENDPOINT should detect Dia 1.62.0+ and record Autopilot sessions and scheduled routines as browser-agent activity with the user's sessions and connected-app tokens. AIRT should test page-borne injection that steers Autopilot form filling",
-        "source": "https://www.diabrowser.com/changelog/mac",
-        "module": "ENDPOINT",
         "action": "New Coverage Required"
       }
     ]

@@ -1,3 +1,4 @@
+`allowedEgressHosts`
 `allowedPluginMcpServers`
 `allowedWorkspaceFolders`
 `alwaysStartWithDefaultModel`
@@ -25,7 +26,6 @@
 `builtinBrowserDefaultDomainPolicy`
 `builtinBrowserEnabled`
 `builtinToolPolicy`
-`chatAdvancedFileAnalysisEnabled`
 `chatSessionRetentionDays`
 `chatTabEnabled`
 `claudeAiImport`
@@ -34,10 +34,7 @@
 `codeSessionRetentionDays`
 `codeSessionRetentionIncludeSshAndWsl`
 `configRecheckIntervalMinutes`
-`coworkEgressAllowedHosts`
-`coworkSessionRetentionDays`
 `coworkTabEnabled`
-`coworkVmDiskSizeGB`
 `defaultModelEffort`
 `deniedPluginMcpServers`
 `deploymentMode`
@@ -157,9 +154,12 @@
 `sshHostProgramsPreinstalled`
 `sshHostSandboxUnavailable`
 `sshTransport`
+`strictPluginOnlyCustomization`
+`taskSessionRetentionDays`
 `toolSearchEnabled`
 `trustBootstrapDelivery`
 `updateViaUpdatesHost`
 `usageTags`
 `userPluginMarketplacesEnabled`
 `userPluginUploadsEnabled`
+`workspaceVmDiskSizeGB`
