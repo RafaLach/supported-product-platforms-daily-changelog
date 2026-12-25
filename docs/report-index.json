@@ -1,5 +1,39 @@
 [
   {
+    "date": "2026-12-25",
+    "scan_time": "2026-12-25 09:25",
+    "file": "report-2026-12-25.md",
+    "platforms": [
+      {
+        "name": "Amazon Bedrock AgentCore / Kiro (AWS)",
+        "status": "changed",
+        "details": [
+          "**Kiro Crew 0.17.0 (2026-12-24): built-in denied-command rules turn off on upgrade; YOLO passes most deny rules; Computer Use no longer refuses destructive-looking commands; irreversible cloud commands are not held in unattended runs.** Source: https://kiro.dev/docs/crew/security/#turn-on-built-in-rules",
+          "**Kiro Crew 0.17.0: Computer Use on Linux with a built-in driver and a \"private desktop\" for gateways with no desktop session; apps there run outside the agent sandbox.** Source: https://kiro.dev/docs/crew/features/computer-use/#give-a-linux-server-a-private-desktop"
+        ],
+        "tier": "primary"
+      }
+    ],
+    "findings": [
+      {
+        "severity": "MEDIUM",
+        "title": "Kiro Crew 0.17.0 turns off its built-in denied-command rules on upgrade and lets YOLO run past deny rules",
+        "description": "The 0.17.0 changelog says: \"Built-in denied-command rules turn off. This includes rules that were on before you upgrade, such as those for protected-branch pushes and file uploads.\" The built-in rules cover `git push` to protected branches, `curl 169.254.169.254` (IMDS metadata), `aws ec2 terminate-instances`, `cdk destroy`, `DROP TABLE`, and `echo $AWS_SECRET*`. User-added and organization-pinned rules still apply. Also new: \"YOLO now runs commands that a deny rule you turned on would refuse\" (it still stops for rules held for you, pinned rules, and credential rules); Computer Use \"no longer refuses to type destructive-looking commands by default\"; the irreversible cloud-command check (`aws`, `az`, `gcloud`, `gsutil`, `bq`, `oci`, `aliyun`) \"does not hold scheduled jobs, the task runner, or workflow steps... The command runs and is written to the security log.\" The KIRO_API_KEY in the gateway's environment now signs Kiro Agent in when no sign-in is stored. ENDPOINT should report, for each device running Kiro Crew, the version, which built-in Denied Commands rules are on, whether YOLO is enabled in Settings \u2192 Security, and whether the organization pins rules. It should flag devices at 0.17.0 or later with no built-in rules on and YOLO or Trust on all chats",
+        "source": "https://kiro.dev/docs/crew/security/#turn-on-built-in-rules",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      },
+      {
+        "severity": "MEDIUM",
+        "title": "Kiro Crew agents can open apps on a hidden Linux desktop that runs outside the agent sandbox",
+        "description": "Computer Use now runs on Linux with a built-in driver (X11: read windows, click, type, screenshots; Wayland: read windows and work controls). A Linux gateway with no desktop session, such as a remote server, can start a \"private desktop\", a hidden screen where the agent opens apps. The docs warn: \"Apps on the private desktop run outside the agent sandbox. They can use your account's files and network, and no one watches the screen.\" Live view is off by default. Separately, on Windows \"a saved Kiro CLI choice now runs without an OS sandbox, like every Kiro Agent chat there\", so the agent's shell can read `.aws` and `.ssh` in the home folder; `agent.sandbox_allow_unsandboxed_exec = false` refuses those chats. ENDPOINT should inventory Kiro Crew gateways with Computer Use and Private desktop on (Settings \u2192 Computer Use), and Windows devices where `agent.sandbox_allow_unsandboxed_exec` is not false",
+        "source": "https://kiro.dev/docs/crew/features/computer-use/#give-a-linux-server-a-private-desktop",
+        "module": "ENDPOINT",
+        "action": "New Coverage Required"
+      }
+    ]
+  },
+  {
     "date": "2026-12-24",
     "scan_time": "2026-12-24 09:30",
     "file": "report-2026-12-24.md",
@@ -402,89 +436,6 @@
         "description": "New in the 2026-12-17 Kiro CLI release. `kiro-cli kmux` holds several local and cloud sessions in one saved project. By default sessions can list, read and message each other, so \"text that one session reads can reach another session\". Kiro can also start helper sessions (it asks first) and read or message other sessions (it asks only when \"Trust all tools\" is off). The project-wide **Trust all tools** toggle makes every session run tools without asking. Limits are set with `chat.sessionAwareness`, `chat.sessionMessaging`, `chat.localSessions` and `chat.cloudSessions`; idle sessions stop after `chat.kmux.idleStopMinutes` (30 by default). Endpoint coverage should read these settings and the Trust all tools state, and flag projects where sessions with different trust levels or repositories can message each other, because injected content can move across sessions",
         "source": "https://kiro.dev/docs/cli/kmux/",
         "module": "ENDPOINT",
-        "action": "New Coverage Required"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-17",
-    "scan_time": "2026-12-17 10:35",
-    "file": "report-2026-12-17.md",
-    "platforms": [
-      {
-        "name": "ChatGPT Enterprise (OpenAI)",
-        "status": "changed",
-        "details": [
-          "**Organization webhook endpoints in the Admin API (2026-12-15)**: `v1/organization/webhook_endpoints` (create, test) and `v1/organization/webhook_event_types` (list). Endpoints (`whe_`) receive organization-level events such as `safety.warning_issued`. Source: https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/webhooks/methods/create",
-          "**Safety API: misalignment monitoring alerts and safety enforcement cases (unreported since late August 2026)**: misalignment monitoring reviews agent reasoning and actions in Responses API requests, can stop a conversation, and raises project alerts (`safety.alert.created`, `GET /v1/safety/alerts/{id}`). Safety enforcement sends organization-level warning and deactivation notices (`safety.warning_issued`, `safety.deactivation_issued`, `GET /v1/safety/cases/{id}`). Source: https://developers.openai.com/api/docs/guides/safety-checks/misalignment-monitoring",
-          "**Per-project hosted tool permissions in the Admin API (unreported since April 2026)**: turn `code_interpreter`, `file_search`, `image_generation`, `mcp` and `web_search` on or off per project. Source: https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/projects/subresources/hosted_tool_permissions/methods/update"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Claude Enterprise (Anthropic)",
-        "status": "changed",
-        "details": [
-          "**Sign in with Claude (beta, 2026-12-16)**: third-party apps, websites and connectors can use a Claude account as an OpenID Connect login. Any Claude Console organization on the first-party API can now create the OAuth app without requesting access. Source: https://platform.claude.com/docs/en/manage-claude/oauth-apps/sign-in-with-claude"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Amazon Bedrock AgentCore",
-        "status": "changed",
-        "details": [
-          "**Agent Insights and dataset generation (preview, November 2026 release notes; seven new API operations today)**: Agent Insights groups failures across live agent sessions and explains root causes. Dataset generation copies observed sessions from agent traces into evaluation datasets. New operations: `GetAgentInsight`, `ListAgentInsights`, `UpdateAgentInsight`, `StartDatasetGeneration`, `GetDatasetGeneration`, `ListDatasetGenerations`, `DeleteDatasetGeneration`. Source: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/dataset-generation.html"
-        ],
-        "tier": "primary"
-      },
-      {
-        "name": "Microsoft Copilot (M365)",
-        "status": "changed",
-        "details": [
-          "**Copilot package agent usage reports (preview, beta Graph, December 2026)**: two `agentUsage` functions return the users of one Copilot package or agent, or the agents one user used. Package restore is now documented on v1.0 too. Source: https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/api/admin-settings/package/copilotpackagedetail-agentusage"
-        ],
-        "tier": "primary"
-      }
-    ],
-    "findings": [
-      {
-        "severity": "HIGH",
-        "title": "OpenAI Safety API: misalignment alerts, enforcement cases and organization webhooks are a detection feed we don't read",
-        "description": "Three parts, none reported before. (1) **Misalignment monitoring**, live since GPT-6 Astra (August 2026 changelog), checks \"whether an agent is properly interpreting the user's instructions in consequential contexts, such as transferring sensitive data, accessing sensitive data, or making destructive changes.\" It reviews reasoning and actions asynchronously. On Responses API requests that use persisted reasoning, WebSockets or OpenAI compaction it can stop the conversation: the API returns HTTP 403 with code `misalignment_policy_violation`, and there is no general way to resume. Other Responses requests are monitored but only alert. Chat Completions is not covered. Because monitoring is asynchronous, \"an action may already have completed before monitoring identifies a concern.\" Alerts go to project webhooks as `safety.alert.created`. The alert body is fetched with `GET /v1/safety/alerts/{id}` using a key with `api.safety.alerts.read`, and includes `error_type`, `reason` and `response_id`. (2) **Safety enforcement notifications**: organization-level `safety.warning_issued` and `safety.deactivation_issued` events, each with a case ID read through `GET /v1/safety/cases/{id}` (scope `api.safety.read`). The case holds the `safety_identifier` of the end user, the notice type (warning or deactivation) and a reason such as `cyber_abuse`. (3) Since 2026-12-15, admins can create these **organization webhook endpoints** (`whe_`, `whsec_` signing secret) through the Admin API and list the event types available to the organization. The docs warn that the test call \"can return `success: true` even if your server returned HTTP 500.\" AIDR should ingest safety alerts and enforcement cases as OpenAI-sourced detections, tie them to the agent session and response, and treat a `misalignment_policy_violation` stop as an incident in which earlier actions may already have run. AISPM should inventory organization and project webhook endpoints and their destination URLs, and flag projects whose agents use Chat Completions, where monitoring does not apply",
-        "source": "https://developers.openai.com/api/docs/guides/safety-checks/misalignment-monitoring",
-        "module": "AIDR",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "OpenAI per-project hosted tool permissions decide whether a project can use MCP, code interpreter and web search",
-        "description": "The Admin API (added April 2026, never reported) reads and sets five booleans per project at `/v1/organization/projects/{project_id}/hosted_tool_permissions`: `code_interpreter`, `file_search`, `image_generation`, `mcp` and `web_search`. The documented response example shows all except image generation enabled. AISPM should read these permissions for every project, include them in the agent's effective capabilities, and flag projects with `mcp` or `code_interpreter` enabled that run agents with access to sensitive data",
-        "source": "https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/projects/subresources/hosted_tool_permissions/methods/update",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Sign in with Claude makes Claude accounts an identity provider for third-party apps and connectors",
-        "description": "Beta since 2026-12-16. A Claude Console organization on the first-party API registers an **OAuth app** (no access request needed) as a confidential client with a client secret or a Workload Identity Federation client assertion, or as a public client with no credential. Users then sign in to that app, website or connector with their Claude account through an OIDC authorization code flow with PKCE. The app receives a signed ID token with an account identifier and, if requested, name and email. With offline access, the app gets a **sign-in connection** and refresh tokens that keep working until the app or the user unlinks it. Inside Claude, adding a connector with a Verified listing can show **Continue with Claude**, which creates the user's account at the vendor and connects the connector in one step. A new app accepts up to 10 test users. An app limited to its own organization goes live with no Anthropic review. Members who belong only to Claude Enterprise organizations, one of which has verified their email domain, cannot approve any sign-in, and the dialog is not shown to Enterprise members. AISPM should inventory OAuth apps in Claude Console organizations (client type, client secrets, WIF issuers and subject patterns, redirect URIs, who can link) and flag connectors and SaaS accounts created through Claude sign-in by members outside domain-verified Enterprise organizations",
-        "source": "https://platform.claude.com/docs/en/manage-claude/oauth-apps/sign-in-with-claude",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "AgentCore dataset generation copies production agent sessions into evaluation datasets, and Agent Insights exposes per-session failure findings",
-        "description": "Announced in public preview in AgentCore's November 2026 release notes, never reported. The seven API operations appeared in the API reference today. `StartDatasetGeneration` reads observed sessions from the agent's trace log groups \"with your credentials\", writes one scenario per session into a dataset's Draft (up to 1,000 examples), and publishes it as a version. Redaction runs only \"if you configured redaction\". Datasets with a customer managed KMS key need access to that key. **Agent Insights** (`Builtin.FailureAnalysis` evaluator in online or batch evaluations, stored after enabling the default Agent Insight Store) groups failing sessions per agent `serviceName`. Each insight lists root causes, suggested fixes, affected session counts and up to 10 sample sessions with findings that point to spans and traces. AISPM should inventory datasets and generations and their trace sources, and flag generations with no redaction on agents that handle sensitive data, because session content ends up in a dataset that is shared for evaluation. AIDR can read Agent Insights as a secondary signal for failing sessions",
-        "source": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/dataset-generation.html",
-        "module": "AISPM",
-        "action": "New Coverage Required"
-      },
-      {
-        "severity": "MEDIUM",
-        "title": "Copilot package agent usage reports show which users use each agent and which agents each user uses",
-        "description": "The Package Management API was reported on 2026-08-10. In December 2026 Microsoft added two beta `agentUsage` functions (preview, Agent 365 license, `Reports.Read.All`): `GET /beta/copilot/admin/catalog/packages/{id}/agentUsage` returns the users of one Copilot package with activity counts and reporting windows, and `GET /beta/copilot/admin/catalog/packages/agentUsage?userid={id}` returns the agents one user used. The reports distinguish an unavailable count from a measured zero. There is no tenant-wide aggregate, and a missing `userid` does not return all users. Microsoft also documented the v1.0 `restore` action, which brings back a soft-deleted package by its title ID. AISPM should use the per-package report to attach real users and activity to each inventoried Copilot agent (which shows unused and widely used agents), and watch for restored packages, which reappear in inventory",
-        "source": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/api/admin-settings/package/copilotpackagedetail-agentusage",
-        "module": "AISPM",
         "action": "New Coverage Required"
       }
     ]
