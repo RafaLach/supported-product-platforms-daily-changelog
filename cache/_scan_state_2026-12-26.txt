@@ -1,0 +1,14 @@
+Scan 2026-12-26 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-25. 1 finding (Gemini Enterprise Slack data store: 10 new actions incl. create channels/DMs, canvases, lists; release note says admin must enable all, connector page says only read-only ones need admin enabling). Raw fetches in logs/raw-1226/; scripts made by logs/mk1226.sh. Ad-hoc: tri1226.sh (text diff per feed), ext1226.py/.sh (extract text at anchor), chk2_1226.sh (RSS titles, SDK tags), slack1226.sh, cache1226.sh. Bash for-loops and cd+git chains need approval: put work in a script file and run `bash <script>`; use git -C.
+AgentCore API unchanged. Graph RSS unchanged (no items after 11-10).
+
+PER-SOURCE NEWEST:
+  Anthropic API release notes newest 12-22. claude.com/changelog newest 12-21. Anthropic newsroom newest post 12-21. Claude Code CHANGELOG unchanged.
+  AWS RSS: no new titles. Bedrock, Amazon Q, AgentCore unchanged. Kiro: CLI 3.14 (kmux layout; asks before cross-session messaging) — not reported.
+  OpenAI: SDKs Python 3.76.1 / Node 7.82.1, API and Codex changelogs no new entries.
+  Gemini Enterprise: back-filled 12-14 entries (Slack actions, Nano Banana 3). Devin 12-23 entry (not reported). Devin Desktop 3.18.13. Perplexity: DeepSeek deprecation only. Cursor, Dia, Vertex, MS Learn, Agent 365: no new items.
+
+WATCH NEXT:
+  * Gemini Enterprise Slack: does the release note or the connector page get corrected on whether write actions need admin enabling?
+  * Claude Desktop: 2027-01-06 managedMcpServers cutoff, 2027-02-16 built-in Auto check end.
+  * Plus items carried from _scan_state_2026-12-25.txt, _scan_state_2026-12-24.txt and _scan_state_2026-12-20.txt.

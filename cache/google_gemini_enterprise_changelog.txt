@@ -38,3 +38,9 @@ auth model, or entity types. Follow-up sweep owed.
 
 CONNECTOR-ACTION EXPANSION PATTERN: 6 scans — 8/21, 8/30, 9/02, 9/18, 9/22, 9/24.
 Every new Gemini Enterprise data store now ships with write actions by default.
+
+ADDED 2026-12-26 (back-filled entry, not present on 2026-12-25):
+2026-12-14  Gemini Enterprise: New Slack data store actions (10 actions: update canvas, add reaction,
+            create conversation, list user channels, create/update list, add/update list item,
+            read list, read list comments)   [REPORTED 12-26]
+2026-12-14  Gemini Enterprise: Gemini Nano Banana 3 for image generation (GA)   [not reported: model]
