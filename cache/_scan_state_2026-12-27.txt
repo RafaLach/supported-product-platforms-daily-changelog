@@ -1,0 +1,16 @@
+Scan 2026-12-27 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-26. 0 findings. Raw fetches in logs/raw-1227/; scripts made by logs/mk1227.sh, then retry1227.sh (first fetch batch of 18 feeds all returned 000 — network; retry got all 200). cc_cl was truncated (32 KB) on the first try; refetched in run1227c.sh. Ad-hoc: run1227a-g.sh (text diffs, anth news, cc_cl, Graph RSS dates via run1227d.py, Desktop 3P keys + Gemini Slack, security profiles). gh CLI is NOT installed. Bash for-loops and cd+git chains need approval: put work in a script file and run `bash <script>`; use git -C.
+AgentCore API and release notes unchanged.
+Graph RSS: today returned 2,823 items (full history back to 2019) vs 567 yesterday; newest item still 2026-12-01; no new items dated Oct 2026 or later. Diff by item text, not item count.
+
+PER-SOURCE NEWEST:
+  Anthropic API release notes newest 12-22. claude.com/changelog newest 12-21. Anthropic newsroom newest post 12-21 (page shows today's date as a label; no new /news/ slug). Claude Code CHANGELOG unchanged (2.1.358).
+  AWS RSS: no new titles. Bedrock, Amazon Q, AgentCore unchanged. Kiro unchanged (CLI 3.14).
+  OpenAI: SDKs Python 3.76.1 / Node 7.82.1, API and Codex changelogs no new text, news and status RSS no new titles.
+  Gemini Enterprise and Vertex: page chrome only. Devin, Devin Desktop (3.18.13), Perplexity, Cursor, Dia, Salesforce news, ServiceNow, MS Learn, Agent 365: no new items.
+  Claude Desktop 3P configuration reference: same 165 keys as 12-25; "Recommended security profiles" section moved to https://claude.com/docs/third-party/claude-desktop/security-profiles.md (restructuring, not reported). Read 12-27: 3 profiles (Standard, Restricted, Locked down), 20 keys, all already in the config reference.
+
+WATCH NEXT:
+  * Gemini Enterprise Slack: release note still says an admin must enable all 10 new actions; connector page unchanged. Still contradictory.
+  * Claude Desktop: 2027-01-06 managedMcpServers cutoff, 2027-02-16 built-in Auto check end.
+  * Plus items carried from _scan_state_2026-12-25.txt, _scan_state_2026-12-24.txt and _scan_state_2026-12-20.txt.
