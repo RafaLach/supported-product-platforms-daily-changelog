@@ -19,3 +19,54 @@ Fast Search expansion — low/medium/high presets switched to Fast Search; web_s
 
 ## September 2026
 Model updates — GPT-6.1 Sol, Claude Sonnet 5.5, Gemini 3.8 Flash, GLM 5.3 Flash.
+
+## December 2026 — literal entry titles as of 2026-12-28 (page ids renumber when entries are inserted; diff by title)
+december-2026-2 | amazon/ergo-1.0
+december-2026-3 | DeepSeek V4.1 Flash 1017 sunsets on January 15, 2027
+december-2026-4 | Image and video search endpoints
+december-2026-5 | Higher token limits for DeepSeek V4.1 Flash and GLM 5.3 Flash
+december-2026-6 | DeepSeek V4.1 Flash 1214 has a 1,048,576-token context window
+december-2026-7 | thinking.display
+december-2026-8 | Seedance 2.6 on the Orchestrator API
+december-2026-9 | flex
+december-2026-10 | medium
+december-2026-11 | GPT Image 2 sunsets on February 10, 2027
+december-2026-12 | amazon/ergo-1.0
+december-2026-13 | Claude Opus 5.6 and Claude Sonnet 5.6 on the Agent API and Orchestrator API
+december-2026-14 | medium
+december-2026-15 | Gemini Helium on the Agent API and Orchestrator API
+december-2026-16 | Orchestrator API: image and video generation
+december-2026-17 | none
+december-2026-18 | GPT-6.1 Terra on the Agent API models page
+december-2026-19 | List prices for DeepSeek V4.1 Flash and GLM 5.3 Flash on the Orchestrator API
+december-2026-20 | perplexity/
+december-2026-21 | Decisions API image limit is 8 on three models
+december-2026-22 | Perplexity Hydra 1 Flash on the Agent API and Orchestrator API
+december-2026-23 | Decisions requests in the Batch API
+december-2026-24 | Guardian 1 Decider on the Decisions API
+december-2026-25 | DeepSeek V4.1 Flash 1214 on the Orchestrator API
+december-2026-26 | Decisions API: pplx-decider-flash-v1.2 sunset
+december-2026-27 | Monitor API: backfill on the first run and up to 100 results for each run
+december-2026-28 | GPT-6.3 Astra on the Agent API and Orchestrator API
+december-2026-29 | GPT-5 removed from the model lists
+december-2026-30 | generateContent
+december-2026-31 | GPT-5 mini and GPT-5 nano removed from the Orchestrator API
+december-2026-32 | high
+december-2026-33 | Agent API: browser tool
+december-2026-34 | Claude Opus 4.5 and Claude Sonnet 4.5 sunset on January 22, 2027
+december-2026-35 | Context API: inline links in Markdown
+december-2026-36 | Google models: one more reasoning item before tool calls
+december-2026-37 | Context API: subqueries for highlights
+december-2026-38 | DeepSeek V4 Pro 0813 rejects structured output
+december-2026-39 | Context API: two new result statuses and a time budget for the whole request
+december-2026-40 | high now uses Code Mode
+december-2026-41 | Gemini 4 Carbon on the Orchestrator API
+december-2026-42 | AI Content Marking \u0026 Detection documentation
+december-2026-43 | xhigh and ultra now use Code Mode
+december-2026-44 | OpenAI shuts down three GPT-5 models on December 11, 2026
+december-2026-45 | Agent API: Code Mode
+december-2026-46 | Amazon Ergo 1.0 on the Orchestrator API
+december-2026-47 | Pricing for GPT-5.6 Sol, Gemini 4 Argon, and Gemini 4 Carbon
+december-2026-48 | $0.00 rates for DeepSeek V4.1 Flash and GLM 5.3 Flash on the Orchestrator API
+NEW 2026-12-28: Orchestrator API amazon/ergo-1.0 accepts non-JSON earlier function-call arguments [not reported: compatibility fix]
+NEW 2026-12-28: DeepSeek V4.1 Flash 1017 sunsets 2027-01-15 [not reported: deprecation]

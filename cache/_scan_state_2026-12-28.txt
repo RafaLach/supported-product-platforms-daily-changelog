@@ -1,0 +1,17 @@
+Scan 2026-12-28 — source state snapshot (for next-scan diffing)
+Previous scan: 2026-12-27. 0 findings. Raw fetches in logs/raw-1228/; scripts made by logs/mk1228.sh (all 41 feeds 200 on first try). Ad-hoc: run1228a-g.sh (text diffs, sentence diffs, Perplexity entry diff via run1228d.py, Claude Desktop docs + Gemini Slack + Codex GitHub tags). gh CLI is NOT installed; Codex tags via curl of github.com/openai/codex/releases. NOTE: cache1228.sh is a stale sed copy of the 12-26 script — do not run it; write the day's cache script fresh. Bash for-loops and cd+git chains need approval: put work in a script file and run `bash <script>`; use git -C.
+AgentCore API and release notes unchanged. Graph RSS: no new items (newest 2026-12-01).
+
+PER-SOURCE NEWEST:
+  Anthropic API release notes newest 12-22. claude.com/changelog newest 12-21. Anthropic newsroom newest post 12-21 (date label only changed). Claude Code CHANGELOG unchanged (2.1.358).
+  AWS RSS: no new titles. Bedrock, Amazon Q, AgentCore unchanged. Kiro unchanged (CLI 3.14).
+  OpenAI: SDKs Python 3.76.1 / Node 7.82.1, API and Codex changelogs SAME, news and status RSS no new titles. Codex GitHub: rust-v0.181.0-alpha.24..alpha.33 only (pre-releases, no stable 0.181.0; latest stable seen 0.180.0).
+  Perplexity: 2 new entries (ids renumbered; diff by title, not id): Orchestrator API amazon/ergo-1.0 accepts non-JSON earlier function-call arguments (sends {}); DeepSeek V4.1 Flash 1017 sunsets 2027-01-15 (deprecation, noted 12-26). Not reported.
+  Gemini Enterprise, Vertex (Last updated date only), Devin, Devin Desktop, Cursor, Dia, Salesforce news, ServiceNow, MS Learn pages, Agent 365 blog (CSS only): no new items.
+  Claude Desktop 3P configuration reference and security-profiles page byte-identical to 12-27. Gemini Enterprise Slack connector page unchanged.
+
+WATCH NEXT:
+  * Codex stable 0.181.0 (alpha.33 on 12-28): read the release notes when it lands.
+  * Gemini Enterprise Slack: release note still says an admin must enable all 10 new actions; connector page unchanged. Still contradictory.
+  * Claude Desktop: 2027-01-06 managedMcpServers cutoff, 2027-02-16 built-in Auto check end.
+  * Plus items carried from _scan_state_2026-12-25.txt, _scan_state_2026-12-24.txt and _scan_state_2026-12-20.txt.
